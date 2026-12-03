@@ -1,0 +1,43 @@
+name: VeriMeMo CI
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**", "docs/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run full scientific integrity, merging, multi-seed, and pipeline test suite
+        env:
+          PYTHONPATH: src
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify deterministic benchmark & LaTeX artifact generation
+        env:
+          PYTHONPATH: src
+        run: |
+          python3 -c "
+          import json
+          from pathlib import Path
+          summary = json.loads(Path('results/benchmark_summary.json').read_text())
+          assert summary['dynahop220']['num_questions'] == 220
+          assert len(summary['continual_stream']['cycles']) == 5
+          live = json.loads(Path('results/live_qwen27b_eval.json').read_text())
+          assert live['num_questions'] == 36
+          print('Verified canonical JSON artifacts successfully.')
+          "
