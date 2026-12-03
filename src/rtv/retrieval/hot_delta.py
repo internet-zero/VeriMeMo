@@ -14,6 +14,7 @@ class HotDeltaStore:
         self.enable_tombstones = enable_tombstones
         self._index = HybridDocumentIndex()
         self._tombstones: dict[str, Tombstone] = {}
+        self._archived_tombstones: dict[str, Tombstone] = {}
 
     def apply_mutation(self, mutation: Mutation, base_index: HybridDocumentIndex) -> None:
         """Apply a Wake-phase mutation immediately to I_base and I_hot."""
@@ -62,12 +63,16 @@ class HotDeltaStore:
         q_lower = query.lower()
 
         matched: list[Tombstone] = []
-        for ts in self._tombstones.values():
-            if ts.doc_id in hint_set:
-                matched.append(ts)
-                continue
-            if any(k.lower() in ent_lower or k.lower() in q_lower for k in ts.entity_keys):
-                matched.append(ts)
+        seen_doc_ids: set[str] = set()
+        for registry in (self._tombstones, self._archived_tombstones):
+            for ts in registry.values():
+                if ts.doc_id in seen_doc_ids:
+                    continue
+                if ts.doc_id in hint_set or any(
+                    k.lower() in ent_lower or k.lower() in q_lower for k in ts.entity_keys
+                ):
+                    matched.append(ts)
+                    seen_doc_ids.add(ts.doc_id)
         return matched
 
     def list_documents(self) -> list[Document]:
@@ -76,6 +81,13 @@ class HotDeltaStore:
     def list_tombstones(self) -> list[Tombstone]:
         return list(self._tombstones.values())
 
-    def flush(self) -> None:
+    def flush(self, clear_archived: bool = False) -> None:
+        """Flush consolidated delta documents and move pending tombstones to the
+        lightweight audit ledger so future Sleep cycles do not re-retire shards.
+        """
         self._index = HybridDocumentIndex()
+        if clear_archived:
+            self._archived_tombstones.clear()
+        else:
+            self._archived_tombstones.update(self._tombstones)
         self._tombstones.clear()

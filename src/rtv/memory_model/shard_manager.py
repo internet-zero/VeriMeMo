@@ -33,18 +33,78 @@ class ShardManager:
         self.watermark = initial_watermark
         self._shard_counter = 0
 
-    def build_initial_shard(self, documents: list[Document], watermark: int) -> LoRAShard:
-        reflections = self.reflection_gen.synthesize(documents)
-        shard = LoRAShard(
-            shard_id=f"shard-{self._shard_counter:03d}-t{watermark}",
-            watermark=watermark,
-            reflections=reflections,
-            source_doc_ids={d.doc_id for d in documents},
-        )
-        self._shard_counter += 1
-        self.memory_model.attach_shard(shard)
+    def build_initial_shard(
+        self,
+        documents: list[Document],
+        watermark: int,
+        num_modular_shards: int = 1,
+    ) -> LoRAShard:
+        """Build initial t_0 shard(s). When `num_modular_shards > 1`, partitions
+        connected entity components into modular shards so future GDPR deletions
+        retire only the affected shard (~1/S of corpus) rather than the entire corpus.
+        """
         self.watermark = max(self.watermark, watermark)
-        return shard
+        if num_modular_shards <= 1 or len(documents) <= num_modular_shards:
+            reflections = self.reflection_gen.synthesize(documents)
+            shard = LoRAShard(
+                shard_id=f"shard-{self._shard_counter:03d}-t{watermark}",
+                watermark=watermark,
+                reflections=reflections,
+                source_doc_ids={d.doc_id for d in documents},
+            )
+            self._shard_counter += 1
+            self.memory_model.attach_shard(shard)
+            return shard
+
+        # Group connected entity chains together so cross-doc chains stay co-located
+        parent: dict[int, int] = {i: i for i in range(len(documents))}
+
+        def find(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def union(a: int, b: int) -> None:
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[rb] = ra
+
+        ent_owner: dict[str, int] = {}
+        for idx, doc in enumerate(documents):
+            for ent in doc.entities:
+                if ent and ent[0].isupper():
+                    key = ent.lower()
+                    if key in ent_owner:
+                        union(idx, ent_owner[key])
+                    else:
+                        ent_owner[key] = idx
+
+        comp_groups: dict[int, list[Document]] = {}
+        for idx, doc in enumerate(documents):
+            comp_groups.setdefault(find(idx), []).append(doc)
+
+        buckets: list[list[Document]] = [[] for _ in range(num_modular_shards)]
+        for comp_idx, group in enumerate(sorted(comp_groups.values(), key=lambda g: g[0].doc_id)):
+            target_bucket = min(range(num_modular_shards), key=lambda b: len(buckets[b]))
+            buckets[target_bucket].extend(group)
+
+        last_shard: LoRAShard | None = None
+        for bucket in buckets:
+            if not bucket:
+                continue
+            reflections = self.reflection_gen.synthesize(bucket)
+            shard = LoRAShard(
+                shard_id=f"shard-{self._shard_counter:03d}-t{watermark}",
+                watermark=watermark,
+                reflections=reflections,
+                source_doc_ids={d.doc_id for d in bucket},
+            )
+            self._shard_counter += 1
+            self.memory_model.attach_shard(shard)
+            last_shard = shard
+        assert last_shard is not None
+        return last_shard
 
     def run_sleep_consolidation(
         self,
@@ -87,12 +147,20 @@ class ShardManager:
                 docs_to_consolidate.append(live_by_id[doc_id])
                 seen_ids.add(doc_id)
 
-        # Also include existing docs sharing entities with delta docs for cross-doc Step 5 edges
-        delta_entities = {e for d in delta_docs for e in d.entities}
-        for d in live_by_id.values():
-            if d.doc_id not in seen_ids and (set(d.entities) & delta_entities):
-                docs_to_consolidate.append(d)
-                seen_ids.add(d.doc_id)
+        # Expand up to 2 entity-bridge hops across live docs so 3-hop and 4-hop
+        # Step-5 cross-document reflections are synthesized cleanly for updated leaves
+        frontier_entities = {e for d in docs_to_consolidate for e in d.entities if e and e[0].isupper()}
+        for _hop in range(2):
+            newly_added: list[Document] = []
+            for d in live_by_id.values():
+                if d.doc_id not in seen_ids:
+                    doc_named = {e for e in d.entities if e and e[0].isupper()}
+                    if doc_named & frontier_entities:
+                        docs_to_consolidate.append(d)
+                        seen_ids.add(d.doc_id)
+                        newly_added.append(d)
+            for nd in newly_added:
+                frontier_entities.update(e for e in nd.entities if e and e[0].isupper())
 
         new_shard_id: str | None = None
         reflections_added = 0
