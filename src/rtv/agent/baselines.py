@@ -27,11 +27,22 @@ def _synthesize_from_chunks(
         return "ABSTAIN", True, [], 16
 
     if not isinstance(executive_llm, OfflineExecutiveClient):
-        context = "\n".join(f"[{c.doc_id} | t={c.timestamp}] {c.title}: {c.text}" for c in chunks[:6])
+        ent_set_live = {e.lower() for e in (preferred_entities or [])}
+        ordered_chunks = sorted(
+            chunks,
+            key=lambda c: (
+                sum(1 for e in c.entities if e.lower() in ent_set_live),
+                c.timestamp,
+                c.score,
+            ),
+            reverse=True,
+        )[:10]
+        context = "\n".join(f"[{c.doc_id} | t={c.timestamp}] {c.title}: {c.text}" for c in ordered_chunks)
         out = executive_llm.complete(
             (
                 "Answer the user question using ONLY the provided passages. "
-                "Reply with ONLY the concise exact value (e.g. '2,500 req/min', '15 seconds', 'AES-256-GCM'). "
+                "When multiple passages update a policy or bridge, prefer higher timestamp t. "
+                "Reply with ONLY the concise exact value + unit (e.g. '2,500 req/min', '15 seconds', 'AES-256-GCM', '14 shards'). "
                 "If the passages do not contain enough evidence to answer the specific entity chain, reply ABSTAIN."
             ),
             f"Passages:\n{context}\n\nQuestion: {question}",
@@ -42,11 +53,11 @@ def _synthesize_from_chunks(
         # Match supporting citation containing the predicted answer if possible
         ans_low = ans.lower()
         cits: list[Citation] = []
-        for c in chunks[:6]:
+        for c in ordered_chunks:
             if ans_low in c.text.lower():
                 cits.append(Citation(doc_id=c.doc_id, title=c.title, timestamp=c.timestamp, span=c.text))
         if not cits:
-            top = chunks[0]
+            top = ordered_chunks[0]
             cits.append(Citation(doc_id=top.doc_id, title=top.title, timestamp=top.timestamp, span=top.text))
         return ans, False, cits, out.tokens_used
 

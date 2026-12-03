@@ -6,6 +6,8 @@ venv/
 dist/
 build/
 results/*.json
+!results/benchmark_summary.json
+!results/live_qwen27b_eval.json
 results/*.jsonl
 checkpoints/
 adapters/
@@ -16,3 +18,4 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/*.pdf
+!paper/main.pdf
