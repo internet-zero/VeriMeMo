@@ -13,7 +13,8 @@
     ymin=0, ymax=108,
     ymajorgrids=true,
     grid style={dashed, gray!28},
-    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    title style={yshift=19pt},
     title={\small (a) Corpus Distractor Noise Scaling},
 ]
 \addplot[color=purple!85!black, mark=*, very thick] coordinates {(0,95.0) (1,95.0) (2,95.0) (4,95.0) (6,94.1)};
@@ -30,7 +31,7 @@
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-    width=\linewidth,
+    width=0.95\linewidth,
     height=5.4cm,
     xlabel={Injected Parametric Corruption Rate (\%)},
     ylabel={Static QA Accuracy (\%)},
@@ -39,7 +40,8 @@
     ymin=35, ymax=108,
     ymajorgrids=true,
     grid style={dashed, gray!28},
-    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    title style={yshift=19pt},
     title={\small (b) Parametric Confabulation Resilience},
 ]
 \addplot[color=purple!85!black, mark=*, very thick] coordinates {(0,97.8) (15,97.8) (30,97.8) (50,97.8)};
@@ -49,6 +51,6 @@
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{\textbf{Adversarial Stress Sweeps on \textsc{DynaHop-220}.} (a) Scaling entity-sharing distractor passages up to $6\times$ pushes \textsc{Agentic-RAG} down to $65.0\%$ while \textsc{HippoRAG2} plateaus near $70.5\%$, whereas \textsc{VeriMeMo} uses parametric entity steering $\mathcal{E}^\star$ to remain above $94.1\%$. (b) Corrupting up to $50\%$ of parametric answers causes linear collapse in \textsc{Pure-MeMo} ($84.4\% \to 42.2\%$), whereas Stage-3 verbatim verification sustains $97.8\%$ static accuracy.}
+\caption{\textbf{Adversarial Stress Sweeps on \textsc{DynaHop-220}.} (a) Scaling entity-sharing distractor passages up to $6\times$ pushes \textsc{Agentic-RAG} down to $65.5\%$ while \textsc{HippoRAG2} plateaus near $70.5\%$, whereas \textsc{VeriMeMo} uses parametric entity steering $\mathcal{E}^\star$ to remain above $94.1\%$. (b) Corrupting up to $50\%$ of parametric answers causes linear collapse in \textsc{Pure-MeMo} ($84.4\% \to 42.2\%$), whereas Stage-3 verbatim verification sustains $97.8\%$ static accuracy.}
 \label{fig:stress-sweeps}
 \end{figure*}

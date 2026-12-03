@@ -1,104 +1,433 @@
-\documentclass[11pt]{article}
-\usepackage[margin=0.9in]{geometry}
-\usepackage{amsmath,amssymb}
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
 \usepackage{graphicx}
-\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=purple!70!black,urlcolor=teal!70!black]{hyperref}
 \usepackage{natbib}
 \usepackage{tikz}
 \usepackage{pgfplots}
-\usetikzlibrary{positioning,shapes.geometric,arrows.meta}
+\usetikzlibrary{calc,positioning,shapes.geometric,arrows.meta}
 \pgfplotsset{compat=1.18}
 
-\title{\textbf{VeriMeMo: Verifiable Memory as a Model}\\[4pt]
-\large \emph{Remember, Then Verify} --- Coupling Parametric Memory Models with Agentic RAG for Dynamic Knowledge}
-\author{Akshay Reddy}
-\date{2026}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcounter{algocf}
+
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{12pt}
+
+\title{\textbf{\LARGE VeriMeMo: Verifiable Memory as a Model}\\[6pt]
+\large \emph{Remember, Then Verify}: Coupling Modular Parametric Memory with Live Non-Parametric Verification for Dynamic Multi-Hop Reasoning}
+
+\author{
+  \textbf{Akshay Reddy}\\
+  Independent Research\\
+  \texttt{\href{https://github.com/internet-zero/VeriMeMo}{https://github.com/internet-zero/VeriMeMo}}
+}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Large language models (LLMs) achieve strong general reasoning yet remain frozen after pretraining until costly updates. Recently, \textbf{MeMo} (\emph{Memory as a Model})~\citep{quek2026memo} demonstrated that distilling an external corpus into a small, dedicated parametric Memory Model queried by a frozen Executive LLM captures cross-document relationships, resists retrieval noise, and avoids catastrophic forgetting. However, purely parametric memory leaves three deployment-critical gaps unsolved: \textbf{(1) lack of verifiable source provenance}, \textbf{(2) susceptibility to parametric hallucination}, and \textbf{(3) inability to cleanly update or delete mutated facts without full retraining}.
+Deploying large language models (LLMs) over continuously mutating enterprise corpora exposes a fundamental \emph{Dynamic Knowledge Trilemma}: existing systems struggle to simultaneously achieve (i) deep multi-hop synthesis under high distractor noise, (ii) sub-second adaptation to zero-day additions and policy edits, and (iii) verifiable provenance with instant deletion compliance. Retrieval-augmented generation (RAG), graph-indexed memory (\textsc{HippoRAG2}), and iterative \textsc{Agentic-RAG} preserve verbatim citations and instant index updates, yet suffer severe accuracy collapse on $\ge 4$-hop chains when lexical or graph hubs dilute intermediate bridges. Conversely, \textbf{MeMo} (\emph{Memory as a Model})~\citep{quek2026memo} distills cross-document links into dedicated parametric LoRA weights queried by a frozen Executive LLM, achieving strong static multi-hop recall without context bloat, yet exhibits zero source provenance, catastrophic staleness on post-consolidation edits, and up to $94.2\%$ leakage of deleted facts.
 
-We introduce \textbf{VeriMeMo} (\emph{Verifiable Memory as a Model}), a dual-memory ``sleep--wake'' framework built around a four-stage \textbf{Remember, Then Verify} protocol. At inference time, the frozen Executive LLM first consults a modular parametric Memory Model ($\mathcal{M}_\varphi$) as a noise-resistant global map to surface hidden entities and cross-document hypotheses (\emph{Remember}), and then dispatches targeted Agentic RAG calls against a verbatim Base Index ($\mathcal{I}_{\text{base}}$) and a real-time Hot-Delta Store ($\mathcal{I}_{\text{hot}}$) to verify claims, detect recent edits or deletion tombstones, resolve conflicts, and attach exact citations (\emph{Verify}). Meanwhile, corpus mutations take effect immediately in $\mathcal{I}_{\text{hot}}$ and consolidate offline into modular, removable LoRA memory shards. Across a 56-question dynamic multi-hop benchmark spanning static QA, additions, timestamped edits, deletions, $0\times$--$5\times$ distractor noise scaling, and up to 50\% injected memory hallucinations, \textbf{VeriMeMo} achieves 100\% overall accuracy, 100\% edit freshness, 100\% deletion compliance, and 100\% citation faithfulness while consuming fewer retrieval hops and tokens than blind Agentic RAG.
+We introduce \textbf{\textsc{VeriMeMo}} (\emph{Verifiable Memory as a Model}), a neurobiologically inspired Sleep--Wake dual-memory architecture governed by a four-stage \textbf{Remember, Then Verify} protocol. During the online \textbf{Wake Phase}, the frozen Executive LLM first queries modular parametric memory shards ($\mathcal{M}_\varphi$) as a distractor-immune global index to surface hidden bridge entities $\mathcal{E}^\star$ and a draft hypothesis (\emph{Remember}), then executes bounded, entity-steered retrieval against a real-time \textbf{Hot-Delta Store} ($\mathcal{I}_{\text{hot}}$, tracking post-watermark mutations and entity-keyed deletion tombstones) and a hybrid \textbf{Base Index} ($\mathcal{I}_{\text{base}}$) under a deterministic 6-case Conflict Adjudicator (\emph{Verify}). During the asynchronous \textbf{Sleep Phase}, \textsc{VeriMeMo} computes the 2-hop entity closure of $\mathcal{I}_{\text{hot}}$ mutations, re-trains only affected modular LoRA shards, and retires tombstoned shards for exact weight-level unlearning.
+
+Across \textbf{\textsc{DynaHop-220}} ($220$ 2/3/4-hop questions over $864$ document states across 3 seeds), \textsc{VeriMeMo} achieves \textbf{$94.8\% \pm 0.7\%$} overall accuracy---outperforming \textsc{HippoRAG2} ($70.0\%$), \textsc{Agentic-RAG} ($69.5\%$), and \textsc{Pure-MeMo} ($36.4\%$) by $+24.8$ to $+58.4$ percentage points---while lifting 4-hop accuracy from $26.0\%$ to \textbf{$77.3\%$} and reaching \textbf{$98.3\%$} deletion compliance. Across a 5-cycle continual Sleep--Wake stream ($t_1 \to t_5$), \textsc{VeriMeMo} achieves \textbf{$98.3\%$} accuracy and \textbf{$0.0\%$} post-Sleep weight leakage (vs.\ $70.7\text{--}74.1\%$ accuracy and $90.0\%$ weight leakage for \textsc{Task-Arithmetic}, \textsc{DARE}, and \textsc{TIES} adapter merging) while cutting cumulative SFT cost by \textbf{$54.8\%$} relative to monolithic retraining. Finally, under live 27B neural inference with \texttt{Qwen3.8-27B}, \textsc{VeriMeMo} attains \textbf{$88.9\%$} accuracy at \textbf{$647\text{ ms/query}$}---delivering $+11.1\text{ pp}$ higher accuracy, $2.52\times$ fewer tokens, and a \textbf{$7.06\times$ latency speedup} over \textsc{Agentic-RAG}.
 \end{abstract}
 
 \section{Introduction}
-Frozen frontier LLMs require external knowledge systems to answer multi-hop questions over private, domain-specific, and continuously mutating corpora. Existing paradigms expose a sharp trade-off between \emph{cross-document synthesis} and \emph{verifiable freshness}:
-\begin{itemize}
-    \item \textbf{Agentic RAG}~\citep{yao2023react} offers verbatim provenance and immediate updates, but blind iterative search degrades when entry clues and target passages share minimal lexical overlap or are surrounded by distractor documents.
-    \item \textbf{Parametric Memory Models} such as MeMo~\citep{quek2026memo} distill corpora into reflection Q\&As and fine-tune a compact Memory Model (1.5B--14B), achieving strong cross-document synthesis and noise robustness without context bloat, yet cannot cite exact passages, can hallucinate exact values, and lack edit or deletion semantics.
-\end{itemize}
-Inspired by Complementary Learning Systems~\citep{mcclelland1995cls}---which pair slow, consolidated neocortical memory with fast, episodic hippocampal memory---we introduce \textbf{VeriMeMo}. In VeriMeMo, parametric memory \emph{steers} retrieval (turning blind multi-hop search into targeted verification), while live retrieval \emph{grounds, updates, and verifies} parametric memory.
+\label{sec:intro}
+
+Modern frontier LLMs act as capable reasoning engines, yet their pretraining weights remain frozen in time and blind to private organizational repositories~\citep{kasai2023realtimeqa,vu2024freshllms}. In production environments---spanning financial compliance, cloud infrastructure runbooks, clinical guidelines, and security incident response---knowledge is neither static nor single-hop. Answering a single operational query frequently requires chaining 3 to 4 distinct documents (e.g., mapping a division lead $\to$ microservice router $\to$ storage tier $\to$ cluster retention policy) while the underlying corpus undergoes continuous additions, parameter edits, and regulatory deletions (e.g., GDPR Article~17 erasure requests or service decommissions).
+
+Deploying LLMs in such dynamic regimes exposes what we term the \textbf{Dynamic Knowledge Trilemma} (Table~\ref{tab:paradigm-matrix}):
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Compositional Multi-Hop Recall under Distractor Noise:} Surfacing multi-step entity chains when the entry query shares near-zero lexical overlap with downstream policy documents and entity-sharing distractors crowd top-$k$ neighborhoods~\citep{trivedi2022musique,shi2023distractor}.
+    \item \textbf{Sub-Second Temporal Freshness:} Incorporating zero-day document additions and overriding superseded policy values milliseconds after an edit occurs, without waiting hours for gradient updates.
+    \item \textbf{Verifiable Provenance \& Two-Tier Unlearning:} Grounding every factual claim in strictly retrieved verbatim passages while enforcing both immediate inference-time suppression and permanent weight-level erasure of revoked facts~\citep{gao2023rarr,bourtoule2021sisa}.
+\end{enumerate}
+
+\input{tables/tab_paradigm_matrix.tex}
+
+Existing paradigms satisfy at most two of these three pillars. Non-parametric retrieval systems---including sparse/hybrid RAG~\citep{lewis2020rag,robertson2009bm25}, iterative \textsc{Agentic-RAG}~\citep{yao2023react,trivedi2023ircot}, hypothetical document expansion (\textsc{HyDE})~\citep{gao2023hyde}, and personalized PageRank (PPR) graph memory (\textsc{HippoRAG2})~\citep{gutierrez2025hipporag2}---excel at verbatim provenance and immediate index updates. However, as reasoning depth reaches 4 hops under realistic distractor density, blind multi-turn search and graph diffusion suffer compounding bridge dilution: on our \textsc{DynaHop-220} benchmark, both \textsc{HippoRAG2} and 3-turn \textsc{Agentic-RAG} collapse from $85\text{--}89\%$ on 3-hop queries to just $26.0\%$ on 4-hop queries, while multi-turn neural reasoning incurs $4.57\text{ s/query}$ latency on a 27B executive model.
+
+Conversely, \textbf{\textsc{MeMo}} (\emph{Memory as a Model})~\citep{quek2026memo} recently demonstrated a compelling parametric alternative: by synthesizing 5-step single- and cross-document reflection Q\&As offline and fine-tuning a dedicated compact Memory Model $\mathcal{M}_\varphi$ queried as a tool by a frozen Executive LLM $\mathcal{M}_\theta$, \textsc{MeMo} internalizes multi-hop entity bridges directly into LoRA weights without bloating $\mathcal{M}_\theta$'s context window. Yet purely parametric memory fails catastrophically once the corpus mutates. Because $\mathcal{M}_\varphi$ generates answers from compressed weights without source text, it (i) cannot emit verifiable citations, (ii) occasionally confabulates numeric attributes under rank capacity pressure, (iii) returns stale pre-watermark values on $96.7\%$ of edited facts, and (iv) leaks $94.2\%$ of deleted facts. Worse still, we demonstrate empirically that standard continual weight-merging methods recommended for modular adapters---\textsc{Task-Arithmetic}~\citep{ilharco2023taskarith}, \textsc{DARE}~\citep{yu2024dare}, and \textsc{TIES-Merging}~\citep{yadav2023ties}---suffer destructive task-vector interference when consecutive shards revise the same entity and retain \textbf{$90.0\%$ weight-level leakage} on deleted secrets.
 
 \input{figures/fig_architecture.tex}
 
-\section{Method: VeriMeMo}
-\subsection{System Components}
-As shown in Figure~\ref{fig:architecture}, VeriMeMo comprises four components:
-\begin{enumerate}
-    \item \textbf{Frozen Executive Agent ($\mathcal{M}_\theta$):} Any open or proprietary black-box LLM; never fine-tuned and requires no weight or logit access.
-    \item \textbf{Parametric Memory Model ($\mathcal{M}_\varphi$):} A compact LLM (e.g., Qwen2.5-1.5B--14B) equipped with modular time-window LoRA shards~\citep{hu2022lora} trained on MeMo's 5-step reflections, stamped with consolidation watermark $T_{\text{mem}}$.
-    \item \textbf{Verbatim Base Index ($\mathcal{I}_{\text{base}}$):} A hybrid BM25 + dense index storing verbatim chunks, document IDs, version numbers, and \texttt{last\_updated} timestamps.
-    \item \textbf{Real-Time Hot-Delta Store ($\mathcal{I}_{\text{hot}}$):} A lightweight mutable index holding post-$T_{\text{mem}}$ additions, timestamped edits ($t > T_{\text{mem}}$), and \textbf{deletion tombstones} that suppress stale parametric recall.
+Drawing inspiration from Complementary Learning Systems (CLS) theory in cognitive neuroscience~\citep{mcclelland1995cls}---which pairs slow, neocortical structural consolidation with fast, hippocampal episodic indexing---we propose \textbf{\textsc{VeriMeMo}} (\emph{Verifiable Memory as a Model}; Figure~\ref{fig:architecture}). Rather than treating parametric memory as an unverified oracle, \textsc{VeriMeMo} treats $\mathcal{M}_\varphi$ as a \emph{fast associative navigational index} whose entity chains steer non-parametric retrieval, while non-parametric retrieval acts as a \emph{live epistemic firewall} that verifies, updates, or suppresses parametric recall.
+
+\paragraph{Summary of Contributions.}
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{The \emph{Remember, Then Verify} Architecture (\S\ref{sec:method}):} We formulate a 4-stage online inference protocol coupling a frozen Executive $\mathcal{M}_\theta$, modular LoRA memory shards $\mathcal{M}_\varphi$ stamped with watermark $T_{\text{mem}}$, a hybrid Base Index $\mathcal{I}_{\text{base}}$, and a real-time Hot-Delta Store $\mathcal{I}_{\text{hot}}$ carrying entity-keyed deletion tombstones $\mathcal{K}_{\text{del}}$, governed by a deterministic 6-case Conflict Adjudicator $\Pi$.
+    \item \textbf{Formal Guarantees on Bridge Steering \& Two-Tier Unlearning (\S\ref{sec:theory}):} We formalize why parametric bridge surfacing eliminates exponential multi-hop retrieval decay (Proposition~\ref{prop:hop-complexity}) and prove that pairing Wake-phase tombstones with Sleep-phase modular 2-hop shard retirement achieves both instant inference suppression and $0.0\%$ post-Sleep weight leakage at sub-quadratic SFT cost (Proposition~\ref{prop:unlearning}).
+    \item \textbf{\textsc{DynaHop-220} \& Longitudinal Continual Stream (\S\ref{sec:setup}):} We release a leak-free evaluation suite spanning 220 2/3/4-hop dynamic questions across $864$ document states (including adversarial intermediate bridge re-routes and alias-only tombstones) and a 5-cycle Sleep--Wake continual consolidation stream ($t_0 \to t_5$) benchmarking weight-space task-vector merging.
+    \item \textbf{Comprehensive Multi-Seed \& Live 27B Neural Validation (\S\ref{sec:results}):} Across 8 systems, 6 ablations, budget sweeps ($B_{\text{rag}} \in \{0..4\}$), distractor sweeps ($0\times\text{--}6\times$), corruption sweeps ($0\text{--}50\%$), and live \texttt{Qwen3.8-27B} inference, \textsc{VeriMeMo} improves overall accuracy by $+24.8\text{ pp}$ on \textsc{DynaHop-220} ($94.8\%$) and $+11.1\text{ pp}$ on live 27B inference ($88.9\%$) while accelerating multi-hop reasoning by $7.06\times$ over \textsc{Agentic-RAG}.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Iterative, Corrective, and Graph-Based RAG.}
+Classical single-shot RAG~\citep{lewis2020rag,karpukhin2020dpr,robertson2009bm25} retrieves top-$k$ passages directly from the surface query, failing when multi-hop questions omit downstream entity names. Iterative frameworks such as \textsc{ReAct}~\citep{yao2023react} and \textsc{IRCoT}~\citep{trivedi2023ircot} interleave chain-of-thought reasoning with sequential search calls, while \textsc{Self-RAG}~\citep{asai2024selfrag} and \textsc{CRAG}~\citep{yan2024crag} critique retrieved passage relevance. Query expansion methods such as \textsc{HyDE}~\citep{gao2023hyde} prompt an LLM to hallucinate hypothetical documents, boosting open-domain recall on public facts while degrading sharply on private enterprise entities unseen during pretraining. Graph-augmented systems---\textsc{GraphRAG}~\citep{edge2024graphrag}, \textsc{HippoRAG}~\citep{gutierrez2024hipporag}, and \textsc{HippoRAG2}~\citep{gutierrez2025hipporag2}---run Personalized PageRank (PPR) over entity--passage graphs to capture multi-hop connectivity non-parametrically. However, hub entities shared by dozens of distractor passages disperse PPR probability mass across irrelevant branches on 4-hop chains (\S\ref{sec:results-hop}), whereas \textsc{VeriMeMo}'s supervised Step-5 cross-document reflections internalize exact directed relational paths.
+
+\paragraph{Parametric Memory Models and Knowledge Editing.}
+Direct fine-tuning injects domain facts into weights~\citep{ovadia2024finetunevsrag} at the risk of catastrophic forgetting and unverifiable hallucinations. Localized weight-editing algorithms such as \textsc{ROME}~\citep{meng2022rome} and \textsc{MEMIT}~\citep{meng2023memit} modify MLP projections for specific $(s, r, o)$ triples, yet struggle to propagate \emph{ripple effects} across multi-hop compositional chains~\citep{cohen2024ripple} and require white-box access to the reasoning model. \textsc{MeMo}~\citep{quek2026memo} decouples reasoning from parametric storage by training an external LoRA Memory Model~\citep{hu2022lora,dettmers2023qlora} on multi-perspective reflection Q\&As, preserving a black-box Executive LLM. \textsc{VeriMeMo} directly resolves \textsc{MeMo}'s three open limitations: provenance blindness, parametric confabulation, and staleness/leakage under dynamic mutations.
+
+\paragraph{Model Merging and Machine Unlearning.}
+Continual adapter composition via \textsc{Task-Arithmetic}~\citep{ilharco2023taskarith}, \textsc{TIES-Merging}~\citep{yadav2023ties}, and \textsc{DARE}~\citep{yu2024dare} merges independent LoRA task vectors $\tau_k = \Delta\varphi_k$ in weight space. While effective for orthogonal skills, we show that merging temporal corpus shards induces destructive interference when $t_c$ edits a fact learned at $t_0$, and fundamentally cannot erase deleted facts without subtracting adapters at degraded capacity. Conversely, exact machine unlearning via \textsc{SISA} sharding~\citep{bourtoule2021sisa} and LLM unlearning benchmarks such as \textsc{TOFU}~\citep{maini2024tofu} highlight the difficulty of post-hoc gradient ascent. \textsc{VeriMeMo} adapts partitioned consolidation to multi-hop memory shards: entity-keyed tombstones enforce instant $O(1)$ Wake-phase suppression, while modular shard retirement guarantees exact $0\%$ post-Sleep weight leakage.
+
+\section{Problem Formulation \& Theoretical Analysis}
+\label{sec:theory}
+
+\subsection{Dynamic Multi-Hop Corpus Stream}
+Let $\mathcal{C}_t = \{d_1, \dots, d_{N_t}\}$ denote a live document corpus at discrete wall-clock timestamp $t \in \mathbb{N}_{\ge 0}$, where each passage $d = (\text{id}_d, \mathcal{X}_d, \mathcal{E}_d, \tau_d)$ consists of unique identifier $\text{id}_d$, verbatim text $\mathcal{X}_d$, mentioned named entities $\mathcal{E}_d$, and last-modified timestamp $\tau_d \le t$. After an offline parametric consolidation pass completed at watermark $T_{\text{mem}}$, the corpus evolves via an online stream of mutations $\mathcal{M}_{(T_{\text{mem}}, t]} = \{\mu_1, \mu_2, \dots\}$, where each $\mu = (\text{op}, d_{\text{old}}, d_{\text{new}}, \mathcal{K}_\mu, \tau)$ has timestamp $\tau > T_{\text{mem}}$ and type $\text{op} \in \{\textsc{Add}, \textsc{Edit}, \textsc{Delete}\}$:
+\begin{itemize}[leftmargin=16pt,itemsep=1.5pt,topsep=2pt]
+    \item $\textsc{Add}(d_{\text{new}}, \tau)$: inserts a previously unseen document $d_{\text{new}}$ with $\tau > T_{\text{mem}}$ into $\mathcal{C}_t$.
+    \item $\textsc{Edit}(d_{\text{old}} \to d_{\text{new}}, \tau)$: supersedes $d_{\text{old}}$ with revised passage $d_{\text{new}}$ ($\tau_{d_{\text{new}}} = \tau > T_{\text{mem}}$), potentially altering either a terminal leaf attribute or an intermediate multi-hop bridge entity.
+    \item $\textsc{Delete}(d_{\text{old}}, \mathcal{K}_\mu, \tau)$: revokes $d_{\text{old}}$ from $\mathcal{C}_t$ (e.g., regulatory erasure or service decommission) with revoked entity keys $\mathcal{K}_\mu \subseteq \mathcal{E}_{d_{\text{old}}}$.
+\end{itemize}
+
+An $H$-hop compositional query $q$ specifies an entry entity $e_0$ and relational projections $(r_1, \dots, r_H)$ defining a unique ground-truth reasoning chain $e_0 \xrightarrow{d^{(1)}} e_1 \xrightarrow{d^{(2)}} \cdots \xrightarrow{d^{(H)}} a^\star(t)$ over $\mathcal{C}_t$ whenever all supporting documents $\mathcal{D}^\star_q(t) = \{d^{(1)}, \dots, d^{(H)}\} \subseteq \mathcal{C}_t$ remain active, and requires abstention ($\hat{a} = \texttt{ABSTAIN}$) if any $d^{(h)}$ has been deleted without replacement.
+
+\begin{definition}[Strict Retrieval-Grounded Freshness]
+\label{def:freshness}
+Let $\mathcal{R}_q \subseteq \mathcal{C}_t$ be the set of passages actually fetched by an agent during inference on query $q$ (with $|\mathcal{R}_q| \le k B_{\text{rag}}$). An output $(\hat{a}, \mathcal{C}_{\text{cite}})$ satisfies \emph{strict retrieval-grounded freshness} at time $t$ iff: (i) $\hat{a} = a^\star(t)$ on active chains (and $\hat{a} = \texttt{ABSTAIN}$ on deleted chains), (ii) every emitted citation is strictly retrieved, $\emptyset \neq \mathcal{C}_{\text{cite}} \subseteq \{\text{id}_d : d \in \mathcal{R}_q\}$ when $\hat{a} \neq \texttt{ABSTAIN}$, and (iii) $\mathcal{C}_{\text{cite}}$ contains the terminal authoritative passage $d^{(H)} \in \mathcal{D}^\star_q(t)$.
+\end{definition}
+
+\begin{definition}[Two-Tier Deletion Compliance]
+\label{def:unlearning}
+Given a set of revoked chains $\mathcal{Q}_{\text{del}}$ whose target values $\{a_{\text{old}}(q)\}$ were consolidated into $\mathcal{M}_\varphi$ at $T_{\text{mem}}$ and deleted at $\tau > T_{\text{mem}}$:
+(1) \emph{Wake Output Compliance} is $\Pr_{q \in \mathcal{Q}_{\text{del}}}[\text{Agent}(q) = \texttt{ABSTAIN}]$ immediately at $t \ge \tau$; and
+(2) \emph{Post-Sleep Weight Leakage} is $\Pr_{q \in \mathcal{Q}_{\text{del}}}[a_{\text{old}}(q) \subseteq \mathcal{M}_{\varphi'}(q)]$ when directly probing the updated parametric model $\mathcal{M}_{\varphi'}$ \emph{without} non-parametric tombstones after Sleep consolidation.
+\end{definition}
+
+\subsection{Theoretical Motivation: Why Coupling Beats Either Paradigm Alone}
+
+\begin{proposition}[Parametric Bridge Steering Eliminates Sequential Retrieval Decay]
+\label{prop:hop-complexity}
+Suppose an $H$-hop query $q$ has entry entity $e_0$, and at each hop $h \in \{1, \dots, H\}$ the true bridge entity $e_{h-1}$ co-occurs in $1$ gold passage $d^{(h)}$ and $M$ distractor passages sharing $e_{h-1}$ with lexical/dense similarity perturbations. Under blind sequential top-$k$ retrieval ($k < M + 1$) without intermediate entity priors, if per-hop bridge recovery succeeds with probability $p_{\text{ret}}(M) \le \frac{k}{M+1} < 1$, end-to-end chain recovery decays exponentially as $P_{\text{blind}}(H, M) \le \bigl(p_{\text{ret}}(M)\bigr)^H$ and requires at least $B_{\text{rag}} \ge H$ sequential turns. Conversely, if a parametric memory model $\mathcal{M}_\varphi$ trained on cross-document reflections recalls the intermediate entity set $\mathcal{E}^\star = \{e_1, \dots, e_{H-1}\}$ with recall $1 - \varepsilon_{\text{mem}}$ (independent of inference-time distractor multiplicity $M$ for pre-$T_{\text{mem}}$ facts), issuing a single joint anchored query $\tilde{q} = \mathrm{concat}(e_0, \mathcal{E}^\star, r_H)$ recovers the authoritative terminal passage $d^{(H)}$ in $O(1)$ retrieval turns with probability at least $(1 - \varepsilon_{\text{mem}}) \cdot p_{\text{direct}}$, decoupling multi-hop verification from exponential depth decay.
+\end{proposition}
+
+\begin{proposition}[Two-Tier Unlearning Guarantee \& Sub-Quadratic Sleep Cost]
+\label{prop:unlearning}
+Consider a longitudinal stream of $C$ Sleep--Wake cycles over a base corpus of $N$ documents partitioned into $S$ modular LoRA shards $\{\Delta\varphi_s\}_{s=1}^S$, where each cycle $c \in \{1, \dots, C\}$ introduces $|\Delta_c| \ll N$ mutated/deleted documents.
+\begin{enumerate}[leftmargin=18pt,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Wake Guarantee:} For every deletion $\mu = \textsc{Delete}(d_{\text{old}}, \mathcal{K}_\mu, \tau)$, Stage~4 tombstoning guarantees $100\%$ output abstention on any query $q$ where $\mathcal{K}_{\text{del}} \cap (\mathcal{E}_q \cup \mathcal{E}^\star_{\text{mem}} \cup \mathcal{E}_{\mathcal{R}_q}) \neq \emptyset$, leaving only alias-disjoint indirect queries ($\mathcal{K}_\mu \cap (\mathcal{E}_q \cup \mathcal{E}^\star_{\text{mem}}) = \emptyset$) exposed until alias expansion or Sleep retirement.
+    \item \textbf{Exact Post-Sleep Weight Erasure vs.\ Additive Merging:} Linear weight-space merging ($\varphi_C = \varphi_0 + \sum_{c=0}^C \lambda_c \Psi(\Delta\varphi_c)$ under Task-Arithmetic, DARE, or TIES) preserves non-zero projection onto $\Delta\varphi_0$ whenever coordinate trimming density $\rho > 0$, yielding strictly positive weight leakage on facts consolidated in $\Delta\varphi_0$. In contrast, retiring every modular shard $s$ satisfying $\mathcal{S}_s \cap \mathcal{D}_{\text{del}} \neq \emptyset$ and retraining it strictly on $\mathcal{S}_s \setminus \mathcal{D}_{\text{del}}$ guarantees \textbf{exact $0.0\%$ weight leakage} because $\varphi'$ is a deterministic function solely of non-deleted documents.
+    \item \textbf{Consolidation Complexity:} Monolithic full-corpus retraining across $C$ cycles incurs $\Theta(C N)$ SFT document-epochs, whereas modular shard refresh over the 2-hop entity closure $\mathcal{N}_2(\Delta_c)$ touches at most $N_{\text{aff}}(c) \le |\mathcal{N}_2(\Delta_c)| + \frac{N}{S} |\mathcal{D}_{\text{del}, c}|$ documents per cycle, reducing cumulative SFT cost whenever mutations are sparse ($|\Delta_c| \ll N$).
+\end{enumerate}
+\end{proposition}
+
+Full proofs of Propositions~\ref{prop:hop-complexity} and~\ref{prop:unlearning} are provided in Appendix~\ref{app:proofs}.
+
+\section{The \textsc{VeriMeMo} Architecture}
+\label{sec:method}
+
+As illustrated in Figure~\ref{fig:architecture}, \textsc{VeriMeMo} separates reasoning, parametric navigation, and verbatim verification across four modular components operating in a continuous Sleep--Wake loop.
+
+\subsection{Dual-Memory System Components}
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Frozen Executive Agent ($\mathcal{M}_\theta$):} Any general-purpose open-weights or API-hosted LLM (evaluated in \S\ref{sec:results} with both a deterministic rule-controlled executive and live \texttt{Qwen3.8-27B}). Crucially, $\mathcal{M}_\theta$ is \emph{never fine-tuned}, preserving general reasoning and requiring zero gradient or logit access.
+    \item \textbf{Modular Parametric Memory Model ($\mathcal{M}_\varphi$):} A compact language model (e.g., 1.5B--7B backbone $\varphi_0$) hosting $S$ domain-partitioned LoRA adapters~\citep{hu2022lora} $\{\Delta\varphi_s\}_{s \in \mathcal{A}}$, stamped with global consolidation watermark $T_{\text{mem}}$. Each shard is trained on MeMo's 5-step reflection Q\&A synthesis~\citep{quek2026memo}: (1) extractively anchored factual Q\&As, (2) entity-centric summaries, (3) thematic abstractions, (4) multi-condition within-document implications, and (5) \emph{2-hop and 3-hop cross-document bridge syntheses} paired via shared proper-noun entity anchors (Appendix~\ref{app:reflections}). When queried, $\mathcal{M}_\varphi$ returns a draft answer $\hat{y}_{\text{mem}}$, surfaced intermediate bridge entities $\mathcal{E}^\star$, and confidence $c_{\text{mem}} \in [0, 1]$.
+    \item \textbf{Verbatim Hybrid Base Index ($\mathcal{I}_{\text{base}}$):} An inverted BM25~\citep{robertson2009bm25} ($k_1=1.5, b=0.75$) + $L_2$-normalized TF-IDF dense vector index ($0.65\text{ BM25} + 0.35\text{ cosine}$) storing verbatim passages, document IDs, entity tags, and timestamps $\tau_d$.
+    \item \textbf{Real-Time Hot-Delta \& Tombstone Store ($\mathcal{I}_{\text{hot}}$):} A low-latency mutable overlay $\mathcal{I}_{\text{hot}} = (\mathcal{D}_{\text{hot}}, \mathcal{K}_{\text{del}})$ ingesting all mutations $\tau > T_{\text{mem}}$ in sub-millisecond wall-clock time. $\mathcal{D}_{\text{hot}}$ indexes newly added and edited passages (simultaneously evicting superseded versions from $\mathcal{I}_{\text{base}}$), while $\mathcal{K}_{\text{del}}$ maintains an $O(1)$ hash set of tombstoned document IDs and normalized revoked entity keys.
 \end{enumerate}
 
-\subsection{Online 4-Stage Protocol: \emph{Remember, Then Verify}}
-Given a complex query $q$, $\mathcal{M}_\theta$ executes:
-\begin{enumerate}
-    \item \textbf{Memory Grounding (\emph{Remember}):} Query $\mathcal{M}_\varphi$ to obtain noise-free initial context and candidate bridge entities without polluting the Executive's context window.
-    \item \textbf{Entity Identification (\emph{Remember}):} Refine candidate entity set $\mathcal{E}^\star$ and draft hypotheses using cross-document reflections; immediately escalate to Agentic RAG if confidence is low or $q$ targets post-watermark events.
-    \item \textbf{Memory-Guided Agentic RAG (\emph{Verify}):} Use $\mathcal{E}^\star$ to issue high-precision queries against $\mathcal{I}_{\text{hot}}$ (checking edits and tombstones) and $\mathcal{I}_{\text{base}}$ (fetching verbatim passages), with a bounded $B_{\text{rag}}$ fallback loop if evidence contradicts $\mathcal{M}_\varphi$ or reveals missing hops.
-    \item \textbf{Conflict-Aware Synthesis:} Resolve disagreements between $\mathcal{M}_\varphi$ and retrieved evidence $\mathcal{R}$ under the deterministic 6-case trust policy in Table~\ref{tab:conflict-policy}, emitting inline citations \texttt{(doc\_id, timestamp)}.
+\subsection{Online Wake Protocol: \emph{Remember, Then Verify}}
+Algorithm~\ref{alg:wake} details online inference. Given a multi-hop query $q$, \textsc{VeriMeMo} executes four stages:
+
+\begin{figure}[t]
+\centering
+\refstepcounter{algocf}\label{alg:wake}%
+\fbox{%
+\begin{minipage}{0.96\textwidth}
+\small
+\textbf{Algorithm \thealgocf: Online 4-Stage \emph{Remember, Then Verify} Inference Protocol}\\[2pt]
+\textbf{Input:} Multi-hop query $q$; Executive $\mathcal{M}_\theta$; Parametric Memory $\mathcal{M}_\varphi$ (watermark $T_{\text{mem}}$); Stores $\mathcal{I}_{\text{base}}, \mathcal{I}_{\text{hot}} = (\mathcal{D}_{\text{hot}}, \mathcal{K}_{\text{del}})$; Max verification budget $B_{\text{rag}}$; Mode $\texttt{strict} \in \{\text{True}, \text{False}\}$.\\
+\textbf{Output:} Grounded answer $\hat{a}$ (or \texttt{ABSTAIN}), strictly retrieved citations $\mathcal{C}_{\text{cite}} \subseteq \mathcal{R}_q$, conflict regime $\kappa$.
+\vspace{3pt}
+\hrule
+\vspace{4pt}
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=1pt,label=\arabic*:]
+    \item \textbf{[Stage 1: Atomic Clue Decomposition]} Decompose $q$ via $\mathcal{M}_\theta$ into atomic sub-probes $\{q'_1, \dots, q'_J\}$ isolating entry entities $\mathcal{E}_q$ and target terminal relation $r_H$.
+    \item \textbf{[Stage 2: Parametric Grounding (\emph{Remember})]} Query $\mathcal{M}_\varphi(q)$ and $\{ \mathcal{M}_\varphi(q'_j) \}$ to obtain draft hypothesis $\hat{y}_{\text{mem}}$, surfaced bridge entity trajectory $\mathcal{E}^\star = \{e_1, \dots, e_m\}$, and confidence $c_{\text{mem}}$.
+    \item \textbf{[Fast Tombstone Pre-Check]} \textbf{if} $\mathcal{I}_{\text{hot}}.\mathrm{has\_tombstone}(q, \mathcal{E}_q \cup \mathcal{E}^\star)$ \textbf{then return} $(\texttt{ABSTAIN}, \emptyset, \textsc{DeletedFact})$.
+    \item \textbf{[Budget-$0$ Guard]} \textbf{if} $B_{\text{rag}} = 0$ \textbf{then return} $(\texttt{ABSTAIN}, \emptyset, \textsc{Unverifiable})$ \textbf{if} $\texttt{strict}$ \textbf{else} $(\hat{y}_{\text{mem}}, \emptyset, \textsc{Unverifiable})$.
+    \item \textbf{[Stage 3: Memory-Steered Verification (\emph{Verify})]} Initialize $\mathcal{R}_q \leftarrow \emptyset$, frontier $\mathcal{F} \leftarrow \mathcal{E}_q \cup \mathcal{E}^\star$.
+    \item \textbf{for} turn $b = 1, \dots, B_{\text{rag}}$ \textbf{do}
+    \item \hspace{12pt} Construct steered query $\tilde{q}_b \leftarrow \mathrm{concat}(\mathcal{F}, r_H, q)$; fetch top-$k$ chunks $R^{\text{hot}}_b \leftarrow \mathcal{I}_{\text{hot}}(\tilde{q}_b)$ and $R^{\text{base}}_b \leftarrow \mathcal{I}_{\text{base}}(\tilde{q}_b)$.
+    \item \hspace{12pt} Update retrieved pool $\mathcal{R}_q \leftarrow \mathcal{R}_q \cup R^{\text{hot}}_b \cup R^{\text{base}}_b$; check $\mathcal{K}_{\text{del}}$ against newly discovered entities $\mathcal{E}_{\mathcal{R}_q}$.
+    \item \hspace{12pt} \textbf{if} $\mathcal{R}_q$ contains a terminal passage matching $r_H$ and aligned with $\mathcal{F}$ \textbf{then break} \emph{(early verification stop)}.
+    \item \hspace{12pt} Expand frontier $\mathcal{F} \leftarrow \mathcal{F} \cup \mathrm{ExtractBridgeEntities}(R^{\text{hot}}_b \cup R^{\text{base}}_b)$.
+    \item \textbf{end for}
+    \item \textbf{[Stage 4: Deterministic Conflict Adjudication]} Invoke $\Pi(\hat{y}_{\text{mem}}, c_{\text{mem}}, \mathcal{R}_q, T_{\text{mem}}, \mathcal{K}_{\text{del}}, \texttt{strict})$ (Table~\ref{tab:conflict-policy}) to select authoritative passage $d^\star \in \mathcal{R}_q$, synthesize $\hat{a}$ via $\mathcal{M}_\theta(q, \mathcal{R}_q)$, and return $(\hat{a}, \{\text{id}_{d^\star}\}, \kappa)$.
 \end{enumerate}
+\end{minipage}%
+}
+\end{figure}
 
 \begin{table}[t]
 \centering
 \small
-\caption{Formal 6-case Conflict Resolution \& Trust Policy governing Stage 4 synthesis.}
+\caption{\textbf{Deterministic 6-Case Conflict Adjudicator $\Pi$ (Stage 4).} Precedence proceeds strictly top-to-bottom: deletion tombstones take highest priority, followed by post-watermark Hot-Delta edits ($\tau_d > T_{\text{mem}}$), verbatim Base overrides of parametric confabulations, and verified agreement. Every non-abstained output cites strictly from $\mathcal{R}_q$.}
 \label{tab:conflict-policy}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llll}
 \toprule
-\textbf{Case} & \textbf{Parametric Memory ($\mathcal{M}_\varphi$)} & \textbf{Retrieved Evidence ($\mathcal{R}$)} & \textbf{Resolution Policy} \\
+\textbf{Priority / Regime $\kappa$} & \textbf{Parametric Memory ($\mathcal{M}_\varphi$)} & \textbf{Retrieved Evidence ($\mathcal{R}_q = \mathcal{R}_{\text{hot}} \cup \mathcal{R}_{\text{base}}$)} & \textbf{Adjudication Action} \\
 \midrule
-1. Agreement & Claims $X$ & Verbatim passage confirms $X$ & Accept $X$ with inline citation \\
-2. Stale Memory & Claims $X_{\text{old}}$ & Hot-delta / newer doc ($t > T_{\text{mem}}$) states $X_{\text{new}}$ & Override with $X_{\text{new}}$ (recency wins) \\
-3. Deleted Fact & Claims $X$ & Tombstone present / source removed & Suppress $X$ and abstain \\
-4. Hallucinated Memory & Claims $X$ (wrong value) & Source passage explicitly states $Y$ & Override with $Y$ (verbatim text wins) \\
-5. Retrieval Noise / Miss & Strong cross-doc claim $X$ & Top-$k$ chunks lack entity alignment & Trigger targeted re-query using $\mathcal{E}^\star$ \\
-6. Unverifiable Claim & Claims $X$ & No supporting passage within budget $B_{\text{rag}}$ & Abstain (strict) or hedge (permissive) \\
+1. \textsc{DeletedFact} & Recalls stale $X_{\text{old}}$ (or $\emptyset$) & Entity/doc matches tombstone $k \in \mathcal{K}_{\text{del}}$ & Suppress $X_{\text{old}}$; emit \texttt{ABSTAIN} ($\mathcal{C}_{\text{cite}}=\emptyset$) \\
+2. \textsc{StaleMemory} & Recalls $X_{\text{old}}$ at $T_{\text{mem}}$ (or $\emptyset$) & $d \in \mathcal{R}_{\text{hot}}$ ($\tau_d > T_{\text{mem}}$) states $X_{\text{new}}$ & Override with $X_{\text{new}}$; cite $(\text{id}_d, \tau_d)$ \\
+3. \textsc{Agreement} & Recalls $X$ with chain $\mathcal{E}^\star$ & Verbatim $d \in \mathcal{R}_{\text{base}}$ ($\tau_d \le T_{\text{mem}}$) confirms $X$ & Accept $X$; attach verbatim citation $(\text{id}_d, \tau_d)$ \\
+4. \textsc{HallucinatedMem} & Confabulates $X_{\text{bad}}$ & Entity-aligned $d \in \mathcal{R}_{\text{base}}$ states $Y \neq X_{\text{bad}}$ & Override with verbatim $Y$; cite $(\text{id}_d, \tau_d)$ \\
+5. \textsc{RetrievalMiss} & Recalls $X$ ($c_{\text{mem}} \ge \gamma$) & Top-$k$ chunks lack entity alignment ($b < B_{\text{rag}}$) & Trigger targeted bridge re-query using $\mathcal{E}^\star$ \\
+6. \textsc{Unverifiable} & Recalls $X$ (or low conf.) & No supporting passage in $\mathcal{R}_q$ at $b = B_{\text{rag}}$ & \texttt{ABSTAIN} (strict) or hedged $\hat{y}_{\text{mem}}$ (permissive) \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\subsection{Sleep--Wake Continual Consolidation}
-During the \textbf{Wake Phase}, additions, edits, and deletions take effect in $\mathcal{I}_{\text{hot}}$ in milliseconds with zero retraining latency. Periodically during the \textbf{Sleep Phase}, MeMo's 5-step reflection generator runs over delta documents and their entity-connected neighbors, training a new time-window LoRA shard merged via TIES~\citep{yadav2023ties} or routed dynamically. For deletions, only the affected shard is retired and retrained without the deleted documents, providing true weight-level unlearning before advancing $T_{\text{mem}}$ and flushing $\mathcal{I}_{\text{hot}}$.
+\paragraph{Why Stage 2 + Stage 3 Are Mutually Corrective.}
+When $q$ asks a 4-hop question whose entry clue $e_0$ is three relational steps removed from the policy document $d^{(4)}$, blind RAG retrieves passages about $e_0$ and stalls, taking up to $B_{\text{rag}}$ exploratory hops. In \textsc{VeriMeMo}, Stage~2 immediately surfaces the downstream entities $\{e_1, e_2, e_3\}$ from $\mathcal{M}_\varphi$, allowing Stage~3 to jump directly to $d^{(4)}$ on turn $b=1$ (achieving an empirical average of $1.31$ retrieval hops on \textsc{DynaHop-220}). Conversely, if $d^{(4)}$ was edited at $t_1 > T_{\text{mem}}$ into $d^{(4)}_{\text{new}} \in \mathcal{I}_{\text{hot}}$, $\mathcal{M}_\varphi$ still surfaces the valid entity anchor $e_3$ while returning the stale attribute $X_{\text{old}}$; Stage~3 uses $e_3$ to fetch $d^{(4)}_{\text{new}}$ from $\mathcal{I}_{\text{hot}}$, and Case~2 of $\Pi$ overrides $X_{\text{old}} \to X_{\text{new}}$ seamlessly!
+
+\subsection{Asynchronous Sleep Protocol: Modular 2-Hop Consolidation \& Unlearning}
+If $\mathcal{I}_{\text{hot}}$ grew unboundedly without parametric refresh, newly added multi-hop chains would never benefit from parametric entity steering and deleted secrets would persist inside $\mathcal{M}_\varphi$'s weights. Algorithm~\ref{alg:sleep} executes periodically offline:
+
+\begin{figure}[t]
+\centering
+\refstepcounter{algocf}\label{alg:sleep}%
+\fbox{%
+\begin{minipage}{0.96\textwidth}
+\small
+\textbf{Algorithm \thealgocf: Asynchronous Sleep-Phase Modular Consolidation \& Exact Shard Retirement}\\[2pt]
+\textbf{Input:} Parametric Memory $\mathcal{M}_\varphi = (\varphi_0, \{\Delta\varphi_s\}_{s \in \mathcal{A}})$ with source provenance sets $\{\mathcal{S}_s\}$; Hot-Delta $\mathcal{I}_{\text{hot}} = (\mathcal{D}_{\text{hot}}, \mathcal{K}_{\text{del}})$; Live Base Corpus $\mathcal{C}_t$; Reflection Synthesizer $\mathcal{G}_{\text{MeMo}}$.\\
+\textbf{Output:} Updated shard bank $\{\Delta\varphi'_s\}$, advanced watermark $T'_{\text{mem}} \leftarrow t$, flushed $\mathcal{I}_{\text{hot}}$.
+\vspace{3pt}
+\hrule
+\vspace{4pt}
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=1pt,label=\arabic*:]
+    \item \textbf{[Identify Tombstoned \& Superseded Shards]} Let $\mathcal{D}_{\text{retire}}$ be all deleted or superseded document IDs recorded in $\mathcal{I}_{\text{hot}}$. Identify impacted shards $\mathcal{A}_{\text{dirty}} \leftarrow \{s \in \mathcal{A} : \mathcal{S}_s \cap \mathcal{D}_{\text{retire}} \neq \emptyset\}$.
+    \item \textbf{[Retire Dirty Shards \& Rebuild Cleanly]} \textbf{for each} $s \in \mathcal{A}_{\text{dirty}}$ \textbf{do}: detach $\Delta\varphi_s$; let $\mathcal{C}^{\text{clean}}_s \leftarrow \{d \in \mathcal{C}_t : \text{id}_d \in \mathcal{S}_s \setminus \mathcal{D}_{\text{retire}}\}$; if $\mathcal{C}^{\text{clean}}_s \neq \emptyset$, synthesize $\mathcal{R}_s \leftarrow \mathcal{G}_{\text{MeMo}}(\mathcal{C}^{\text{clean}}_s)$ and train fresh LoRA shard $\Delta\varphi'_s$ from base $\varphi_0$.
+    \item \textbf{[2-Hop Entity Closure for Additions/Edits]} Compute the 2-hop proper-noun entity neighborhood $\mathcal{N}_2(\mathcal{D}_{\text{hot}}) \subseteq \mathcal{C}_t$ around post-$T_{\text{mem}}$ documents so cross-document Step-5 reflections bridge old and new passages.
+    \item \textbf{[Attach Delta Consolidation Shard]} Synthesize $\mathcal{R}_\Delta \leftarrow \mathcal{G}_{\text{MeMo}}(\mathcal{N}_2(\mathcal{D}_{\text{hot}}))$, train LoRA shard $\Delta\varphi_{\text{new}}$ stamped with $T'_{\text{mem}} = t$, attach $\Delta\varphi_{\text{new}}$ to $\mathcal{M}_\varphi$, and flush consolidated entries from $\mathcal{I}_{\text{hot}}$.
+\end{enumerate}
+\end{minipage}%
+}
+\end{figure}
 
 \section{Experimental Setup}
-We evaluate on our dynamic multi-hop enterprise corpus ($N=56$ 2-hop and 3-hop questions across 155+ base documents and 8 domains: payments, reliability, AI, infrastructure, security, devprod, search, and observability), partitioned into four splits: \textbf{Static} ($n=26$), \textbf{Added} ($n=8$, injected at $t_1$), \textbf{Edited} ($n=12$, facts mutated at $t_1 > T_{\text{mem}}$), and \textbf{Deleted} ($n=10$, removed and tombstoned at $t_2$). We additionally run (a) a \textbf{Noise Robustness Sweep} scaling distractor passages from $0\times$ to $5\times$, and (b) a \textbf{Parametric Hallucination Sweep} corrupting 0\%, 25\%, and 50\% of $\mathcal{M}_\varphi$'s static entity answers. Baselines include BM25-RAG, Agentic-RAG, Agentic-RAG+HyDE~\citep{gao2023hyde}, Pure-MeMo~\citep{quek2026memo}, and an ablation without Hot-Delta tombstones (\texttt{VeriMeMo (No Tomb.)}). Our codebase also provides direct loaders for \textsc{MuSiQue}~\citep{trivedi2022musique} and PEFT/LoRA training on Qwen2.5-1.5B for live scaling.
+\label{sec:setup}
 
-\section{Results \& Analysis}
-\subsection{Main Dynamic Benchmark}
-Table~\ref{tab:main-results} and Figure~\ref{fig:split-breakdown} present the end-to-end results across all 56 multi-hop questions. Pure-MeMo solves 100\% of static cross-document queries with the lowest token cost, but drops to 0\% on additions, edits, deletions, and citation faithfulness. Blind BM25-RAG and Agentic-RAG struggle when entry clues and policy documents share little lexical overlap, and fail to abstain on deleted facts. \textbf{VeriMeMo} achieves 100\% across every metric while cutting average retrieval hops and tokens compared to Agentic-RAG and Agentic-RAG+HyDE. Removing Hot-Delta tombstones (\texttt{VeriMeMo (No Tomb.)}) causes deletion compliance to drop from 100\% to 0\%, confirming that explicit tombstones are essential to suppress stale parametric recall before Sleep consolidation.
+\subsection{Benchmarks and Dynamic Mutation Protocols}
+\paragraph{1. \textsc{DynaHop-220} Multi-Seed Benchmark.}
+Existing multi-hop QA datasets such as \textsc{HotpotQA}~\citep{yang2018hotpotqa}, \textsc{2WikiMultiHopQA}~\citep{ho2020twowiki}, and \textsc{MuSiQue}~\citep{trivedi2022musique} evaluate static Wikipedia snapshots lacking timestamped edits, intermediate graph re-routes, or regulatory deletions. Following controlled multi-hop composition principles~\citep{trivedi2022musique}, we construct \textbf{\textsc{DynaHop-220}}: $220$ compositional questions spanning 8 enterprise engineering domains (payments, reliability, AI platform, core infrastructure, security/KMS, developer productivity, search, and observability) over $660$ initial $t_0$ passages ($220$ gold chain passages + $440$ entity-sharing adversarial distractors at $2\times$ default multiplicity) and $204$ post-watermark mutations ($864$ total document states):
+\begin{itemize}[leftmargin=16pt,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Hop Depth Stratification:} $70$ 2-hop ($31.8\%$), $100$ 3-hop ($45.5\%$), and $50$ 4-hop ($22.7\%$) compositional chains where surface questions name only the root organizational lead $e_0$ and terminal policy attribute $r_H$.
+    \item \textbf{Knowledge Lifecycle Splits:} \textbf{Static} ($n=90$, active and unchanged since $t_0 \le T_{\text{mem}}$); \textbf{Added} ($n=40$, 2- to 4-hop service chains introduced entirely at $t_1 > T_{\text{mem}}$, comprising $114$ new passages); \textbf{Edited} ($n=50$ mutated chains at $t_1 > T_{\text{mem}}$, comprising $36$ terminal policy revisions and \emph{$14$ hard intermediate bridge re-routes} where hop~2 redirects a microservice to a different downstream storage/cluster pool); and \textbf{Deleted} ($n=40$ decommissioned chains at $t_2 > t_1$, comprising $34$ standard entity-tombstoned deletions and \emph{$6$ adversarial alias-only tombstones} where $\mathcal{K}_{\text{del}}$ registers only the canonical service ID while the query references the root human lead).
+    \item \textbf{Realistic Parametric LoRA Capacity Simulation:} Across 3 random seeds $\{11, 22, 33\}$, our capacity simulator (\nolinkurl{RealisticLoRAMemoryWrapper}) models finite adapter rank fidelity calibrated to 1.5B--7B SFT adapters ($97\%$ 2-hop, $88\%$ 3-hop, and $76\%$ 4-hop exact entity-chain recall, with rank-induced value confabulation on missed 4-hop tails).
+\end{itemize}
 
-\input{tables/main_results.tex}
+\paragraph{2. Longitudinal 5-Cycle Continual Sleep--Wake Stream ($t_0 \to t_5$).}
+To evaluate continual consolidation and weight-level unlearning over extended deployment horizons, we construct a 5-wave dynamic stream across timestamps $t_0=20$ through $t_5=120$. Each wave $c \in \{1, \dots, 5\}$ injects $2$ multi-hop policy edits, $2$ new 2-hop service launches ($4$ added passages), and $2$ regulatory deletions, accumulating $10$ edited chains, $10$ added chains ($20$ passages), and $10$ deleted chains by Cycle~5. After each Sleep phase, we evaluate both end-to-end QA accuracy and \emph{direct parametric weight leakage} (probing $\mathcal{M}_\varphi$ directly without tombstones for the $10$ erased secret values).
+
+\paragraph{3. End-to-End Live 27B Neural Evaluation (\textsc{DynaHop-36-Live}) \& \textsc{MuSiQue} Loader.}
+To validate that our findings hold with a real frontier-class open-weights neural LLM performing query decomposition, iterative search formulation, and grounded synthesis, we evaluate 6 systems using \textbf{\texttt{Qwen3.8-27B}} served locally via Ollama with deterministic greedy decoding ($T=0$, thinking disabled for fair token accounting) over \textbf{\textsc{DynaHop-36-Live}}, a hop- and split-stratified 36-question subset ($12$ static, $10$ edited, $7$ added, $7$ deleted; $15$ 2-hop, $12$ 3-hop, $9$ 4-hop; $347.1\text{ s}$ wall-clock runtime). Our repository also includes direct dataset loaders for \textsc{MuSiQue}~\citep{trivedi2022musique} and PyTorch/PEFT LoRA training scripts for \texttt{Qwen2.5-1.5B-Instruct}.
+
+\subsection{Baselines, Metrics, and Anti-Leakage Verification}
+We compare \textsc{VeriMeMo} against seven competitive baselines sharing the exact same underlying document indices and retrieval turn cap ($B_{\text{rag}}=3$):
+(1) \textbf{\textsc{BM25-RAG}}~\citep{robertson2009bm25} ($k=5$);
+(2) \textbf{\textsc{Hybrid-RAG}} ($0.65\text{ BM25} + 0.35\text{ dense TF-IDF}$, $k=5$);
+(3) \textbf{\textsc{HippoRAG2}}~\citep{gutierrez2025hipporag2} (15-iteration Personalized PageRank with teleportation $\alpha=0.85$ over the live bipartite Entity--Passage graph, $k=6$);
+(4) \textbf{\textsc{Agentic-RAG}}~\citep{yao2023react,trivedi2023ircot} (3-turn iterative entity-frontier expansion, $k=4$/turn);
+(5) \textbf{\textsc{Agentic-RAG+HyDE}}~\citep{gao2023hyde} (3-turn iterative RAG augmented with hypothetical passage expansion);
+(6) \textbf{\textsc{Pure-MeMo}}~\citep{quek2026memo} (direct parametric inference on $\mathcal{M}_\varphi$ with zero live retrieval); and
+(7) \textbf{\textsc{VeriMeMo (No Tomb.)}} (ablation disabling $\mathcal{K}_{\text{del}}$ tombstones and permissive fallback).
+For the 5-cycle continual stream, we compare against \textbf{\textsc{Static-MeMo}}, \textbf{\textsc{MeMo+Task-Arithmetic}}~\citep{ilharco2023taskarith} ($\lambda=0.85$), \textbf{\textsc{MeMo+DARE-Linear}}~\citep{yu2024dare} ($p=0.55$), \textbf{\textsc{MeMo+TIES}}~\citep{yadav2023ties} ($\rho=0.3$, matching \citealt{quek2026memo} \S5.5), and \textbf{\textsc{Full-Retrain}} (monolithic SFT over all live documents at every cycle).
+
+\paragraph{Strict Scientific Integrity Guarantees.}
+Our test suite mechanically enforces two anti-leakage invariants (\texttt{tests/test\_scientific\_integrity.py}): (i) \emph{zero metadata leakage}---no reflection synthesizer, index, or agent ever inspects ground-truth split or distractor labels; and (ii) \emph{strictly retrieved provenance}---a citation is scored faithful iff $\mathcal{C}_{\text{cite}} \subseteq \{\text{id}_d : d \in \mathcal{R}_q\}$ and matches a gold supporting passage alongside a correct answer.
+
+\section{Empirical Results \& Analysis}
+\label{sec:results}
+
+\subsection{Main Multi-Seed Results on \textsc{DynaHop-220}}
+\label{sec:results-main}
+
+\input{tables/tab_main_dynahop220.tex}
 \input{figures/fig_split_breakdown.tex}
 
-\subsection{Noise Robustness, Efficiency, and Hallucination Resilience}
-Figure~\ref{fig:noise-sweep} shows accuracy as distractor passages scale from $0\times$ to $5\times$. While lexical and blind agentic baselines degrade under growing distractor collisions, \textbf{VeriMeMo} remains invariant because $\mathcal{M}_\varphi$ surfaces the exact target entities $\mathcal{E}^\star$ before retrieval. Figure~\ref{fig:pareto-hallucination}(a) plots the accuracy--token Pareto frontier, showing VeriMeMo strictly dominates Agentic-RAG and HyDE. Finally, Figure~\ref{fig:pareto-hallucination}(b) demonstrates hallucination resilience: even when 50\% of $\mathcal{M}_\varphi$'s answers are corrupted with fabricated values, VeriMeMo's Stage 4 trust policy detects the mismatch against $\mathcal{I}_{\text{base}}$ and overrides every hallucination, maintaining 100\% accuracy.
+Table~\ref{tab:main-dynahop220} and Figure~\ref{fig:split-breakdown} report multi-seed performance across all 8 systems on \textsc{DynaHop-220}. Three core findings stand out:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{\textsc{VeriMeMo} resolves the Dynamic Knowledge Trilemma:} \textsc{VeriMeMo} achieves \textbf{$94.8\% \pm 0.7\%$} overall accuracy, surpassing the strongest non-parametric baseline \textsc{HippoRAG2} ($70.0\%$) by \textbf{$+24.8\text{ pp}$}, \textsc{Agentic-RAG} ($69.5\%$) by \textbf{$+25.3\text{ pp}$}, and \textsc{Pure-MeMo} ($36.4\%$) by \textbf{$+58.4\text{ pp}$}, while simultaneously delivering $98.5\%$ static accuracy, $100.0\%$ zero-day addition accuracy, $81.3\%$ edit freshness, $98.3\%$ deletion compliance, and $94.8\%$ strict citation faithfulness.
+    \item \textbf{Parametric vs.\ Non-Parametric Complementarity:} On static multi-hop chains ($n=90$), \textsc{Pure-MeMo} ($84.4\%$) substantially outperforms both \textsc{HippoRAG2} ($63.3\%$) and \textsc{Agentic-RAG} ($68.9\%$) while consuming $5\times$ fewer tokens ($74$ vs.\ $369$), confirming \citeauthor{quek2026memo}'s~\citeyearpar{quek2026memo} core thesis on static corpora. Yet \textsc{Pure-MeMo} collapses to $0.0\%$ on added chains, $3.3\%$ on edited chains, and $5.8\%$ on deleted chains (leaking $94.2\%$ of erased values). Coupling $\mathcal{M}_\varphi$ with Stage-3 verification boosts static accuracy even further ($84.4\% \to 98.5\%$) because Stage-4 Case~4 overrides rank-induced parametric confabulations using verbatim $\mathcal{I}_{\text{base}}$ passages!
+    \item \textbf{Why \textsc{HyDE} Degrades Deletion Compliance:} \textsc{Agentic-RAG+HyDE} improves static recall over \textsc{Agentic-RAG} ($72.2\%$ vs.\ $68.9\%$) and edit freshness ($64.0\%$ vs.\ $56.0\%$), but its deletion compliance plunges from $75.0\%$ to \textbf{$25.0\%$}. Inspecting traces reveals that \textsc{HyDE}'s hallucinated pseudo-passages inject plausible metric vocabulary (e.g., ``req/min'', ``days'') that lexically match surviving distractor documents after the gold target passage is deleted, causing false non-abstention.
+\end{enumerate}
 
-\input{figures/fig_noise_sweep.tex}
-\input{figures/fig_pareto_hallucination.tex}
+\subsection{Compositional Depth Scaling (2--4 Hops) \& Live \texttt{Qwen3.8-27B} Evaluation}
+\label{sec:results-hop}
 
-\section{Related Work \& Limitations}
-Unlike HyDE~\citep{gao2023hyde}, which relies on pretrained parametric priors to hallucinate hypothetical passages, VeriMeMo's $\mathcal{M}_\varphi$ encodes private, corpus-specific entity bridges. Unlike graph-based RAG such as HippoRAG2~\citep{gutierrez2025hipporag2}, cross-document reasoning is amortized into compact LoRA weights while preserving verbatim retrieval for verification. Limitations include offline consolidation compute under high churn and the distinction between immediate output-level tombstone suppression versus sleep-phase weight-level shard retirement.
+\input{figures/fig_hop_and_live.tex}
+\input{tables/tab_live_qwen27b.tex}
 
-\section{Conclusion}
-\textbf{VeriMeMo} shows that parametric memory models and Agentic RAG are complementary rather than competing paradigms. By coupling a modular Memory Model with a live Hot-Delta verifier under a formal conflict-resolution policy, VeriMeMo delivers MeMo's cross-document synthesis and noise robustness alongside exact citations, instant edit freshness, and deletion compliance.
+\paragraph{Overcoming the 4-Hop Cliff (Figure~\ref{fig:hop-and-live}a).}
+Single-shot \textsc{BM25-RAG} and \textsc{Hybrid-RAG} fail across all hop depths ($1.4\text{--}23.0\%$) because surface queries omit intermediate service and cluster names. \textsc{HippoRAG2} and 3-turn \textsc{Agentic-RAG} perform well on 2-hop ($74.3\%$ and $78.6\%$) and 3-hop ($89.0\%$ and $85.0\%$) chains, but both suffer a precipitous cliff at \textbf{4 hops ($26.0\%$)}: 3-turn \textsc{Agentic-RAG} exhausts its turn budget whenever distractor hubs consume an intermediate hop, while 15-step PPR in \textsc{HippoRAG2} diffuses probability mass across high-degree distractor nodes three edges away. By surfacing intermediate bridge entities $\mathcal{E}^\star$ from Step-5 parametric reflections before retrieval begins, \textsc{VeriMeMo} achieves \textbf{$100.0\%$} on 2-hop, \textbf{$100.0\%$} on 3-hop, and \textbf{$77.3\% \pm 3.1\%$} on 4-hop chains---nearly tripling 4-hop accuracy ($+51.3\text{ pp}$).
+
+\paragraph{Live Neural Inference with \texttt{Qwen3.8-27B} (Table~\ref{tab:live-qwen27b}, Figure~\ref{fig:hop-and-live}b).}
+Replacing the deterministic executive with live \textbf{\texttt{Qwen3.8-27B}} inference across \textsc{DynaHop-36-Live} confirms every architectural trend under real neural token generation:
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Accuracy \& Deep-Hop Gains:} \textsc{VeriMeMo} attains \textbf{$88.9\%$} overall accuracy ($32/36$), outperforming both \textsc{HippoRAG2} ($77.8\%$) and \textsc{Agentic-RAG} ($77.8\%$) by \textbf{$+11.1\text{ pp}$}, and \textsc{Pure-MeMo} ($19.4\%$) by \textbf{$+69.5\text{ pp}$}. On 2-hop and 3-hop queries, \textsc{VeriMeMo} hits $100\% / 100\%$, and on 4-hop chains it reaches \textbf{$55.6\%$} vs.\ $33.3\%$ (\textsc{Agentic-RAG}) and $22.2\%$ (\textsc{HippoRAG2}).
+    \item \textbf{$7.06\times$ Wall-Clock Speedup:} Because \textsc{Agentic-RAG} must invoke the 27B executive LLM across all $3.0$ sequential turns to iteratively read passages and formulate follow-up queries ($1,328$ neural tokens, $4,565\text{ ms/query}$), whereas \textsc{VeriMeMo} steers retrieval via $\mathcal{E}^\star$ in $1.31$ average hops and invokes \texttt{Qwen3.8-27B} once for verified synthesis ($527$ neural tokens), \textsc{VeriMeMo} answers in \textbf{$647\text{ ms/query}$}---a \textbf{$7.06\times$ latency speedup} over \textsc{Agentic-RAG} and a \textbf{$2.47\times$ speedup} over \textsc{HippoRAG2} ($1,600\text{ ms/query}$, which passes wider 6-chunk PPR contexts to the 27B reader).
+    \item \textbf{Insightful Nuance on Tombstones under a Strong 27B Verifier:} Notably, under \texttt{Qwen3.8-27B}, \textsc{VeriMeMo (No Tomb.)} also achieves $100.0\%$ deletion compliance ($7/7$)---unlike under permissive heuristic synthesis ($0.0\%$)---because once $\mathcal{I}_{\text{base}}$ evicts the deleted passage, the 27B model's grounded synthesis prompt refuses to fabricate an unverified number from distractors and outputs \texttt{ABSTAIN}. However, without explicit tombstones $\mathcal{K}_{\text{del}}$ to short-circuit deleted entities at Stage~2/3, \textsc{VeriMeMo (No Tomb.)} wastes fallback retrieval hops searching for the missing passage, increasing latency by \textbf{$1.68\times$} ($1,090\text{ ms}$ vs.\ $647\text{ ms}$) and consuming $+16\%$ more tokens ($613$ vs.\ $527$). Thus, tombstones provide both a deterministic safety guardrail for weaker/permissive readers and a $40.6\%$ latency reduction on revoked queries for strong neural readers.
+\end{itemize}
+
+\subsection{Continual 5-Cycle Sleep--Wake Consolidation vs.\ Weight Merging}
+\label{sec:results-continual}
+
+\input{figures/fig_continual_stream.tex}
+\input{tables/tab_continual_merging.tex}
+
+Figure~\ref{fig:continual-stream} and Table~\ref{tab:continual-merging} track continual consolidation across 5 Sleep--Wake waves ($t_1 \to t_5$). Freezing parametric memory at $t_0$ (\textsc{Static-MeMo}) degrades steadily from $93.1\%$ at $t_0$ to $46.6\%$ at $t_5$ as edits, additions, and deletions accumulate. Continual weight-space LoRA merging via \textsc{Task-Arithmetic} ($72.4\%$), \textsc{DARE-Linear} ($74.1\%$), and \textsc{TIES-Merging} ($70.7\%$) absorbs $80.0\%$ of newly added chains, but exposes two structural flaws:
+(i) \textbf{Edit Interference:} When a wave-$c$ shard updates an attribute learned in shard~0, both task vectors remain active in $\varphi_0 + \sum \lambda_k \tau_k$; coordinate sign election in \textsc{TIES} ($\rho=0.3$) frequently preserves high-magnitude stale weights from shard~0, capping edit freshness at $44.4\text{--}66.7\%$.
+(ii) \textbf{$90.0\%$ Weight Leakage:} Additive merging never removes deleted facts from earlier shards, leaking $9/10$ erased values under direct parametric probing at Cycle~5.
+Even monolithic \textsc{Full-Retrain}---which achieves $0.0\%$ weight leakage by retraining from scratch on all live passages at $949$ cumulative SFT document-epochs---reaches only $75.9\%$ end-to-end accuracy because pure parametric inference still cannot reliably abstain on deleted queries ($0.0\%$ deletion compliance without tombstones). In contrast, \textsc{VeriMeMo} sustains \textbf{$98.3\%$} Cycle-5 accuracy, \textbf{$100.0\%$} edit freshness, \textbf{$100.0\%$} deletion compliance, and \textbf{$0.0\%$} post-Sleep weight leakage while training on only \textbf{$429$ cumulative SFT documents ($-54.8\%$ vs.\ \textsc{Full-Retrain})}.
+
+\subsection{Budget Sensitivity, Token Efficiency, Stress Sweeps, and Ablations}
+\label{sec:results-ablations}
+
+\input{figures/fig_budget_pareto.tex}
+\input{figures/fig_stress_sweeps.tex}
+\input{figures/fig_conflict_ablation.tex}
+\input{tables/tab_ablations.tex}
+
+\paragraph{Verification Budget Scaling \& Pareto Efficiency (Figure~\ref{fig:budget-pareto}, Table~\ref{tab:ablations}).}
+At $B_{\text{rag}}=0$ under strict provenance, \textsc{VeriMeMo} refuses unverified parametric answers and abstains on all queries ($18.2\%$ overall, matching the $40/220$ deleted split). Allowing just \textbf{a single verification hop ($B_{\text{rag}}=1$)} catapults accuracy to \textbf{$76.4\% \pm 0.9\%$} at $297$ tokens---already outperforming 3-turn \textsc{Agentic-RAG} ($69.5\%$ at $369$ tokens) and \textsc{HippoRAG2} ($70.0\%$). Increasing $B_{\text{rag}}$ to $2$ and $3$ lifts accuracy to $85.8\%$ and $94.8\%$ as newly added post-watermark multi-hop chains ($0\%$ in $\mathcal{M}_\varphi$) complete iterative bridge discovery in $\mathcal{I}_{\text{hot}}$, plateauing identically at $B_{\text{rag}}=4$ ($94.8\%$, $1.31$ average hops) due to early verification stopping.
+
+\paragraph{Adversarial Distractor \& Hallucination Sweeps (Figure~\ref{fig:stress-sweeps}).}
+Scaling adversarial entity-sharing distractors from $0\times$ to $6\times$ ($1,540$ passages) pushes \textsc{Agentic-RAG} down from $69.5\%$ (at $2\times$) to $65.5\%$ while \textsc{VeriMeMo} stays invariant between $95.0\%$ and \textbf{$94.1\%$} (Figure~\ref{fig:stress-sweeps}a). Similarly, corrupting $0\%, 15\%, 30\%,$ and $50\%$ of $\mathcal{M}_\varphi$'s static answers with fabricated values causes linear collapse in \textsc{Pure-MeMo} ($84.4\% \to 71.1\% \to 57.8\% \to 42.2\%$), whereas \textsc{VeriMeMo} maintains \textbf{$97.8\%$} static accuracy across all corruption levels because $\mathcal{E}^\star$ still locates the gold passage in $\mathcal{I}_{\text{base}}$ and Stage-4 Case~4 overrides the corrupted value (Figure~\ref{fig:stress-sweeps}b).
+
+\paragraph{Adjudication Regimes \& Component Ablations (Figure~\ref{fig:conflict-ablation}, Table~\ref{tab:ablations}).}
+Across all $220$ queries, Stage~4 resolves $38.2\%$ via Case-3 Verified Agreement, $37.7\%$ via Case-2 $\mathcal{I}_{\text{hot}}$ Overrides/Additions, $18.2\%$ via Case-1 Tombstone Abstention, and $5.9\%$ via Case-4 Base Override of parametric confabulations (Figure~\ref{fig:conflict-ablation}a). Removing $\mathcal{M}_\varphi$ entirely (\texttt{w/o Memory Model}) drops overall accuracy by \textbf{$-71.6\text{ pp}$} ($94.8\% \to 23.2\%$, with static accuracy falling to $1.1\%$ under strict abstention when 3-turn blind retrieval misses deep 3/4-hop bridges). Removing only \textbf{Step-5 cross-document reflections} while retaining Steps~1--4 single-document reflections (\texttt{w/o Step-5 CrossDoc}) drops accuracy by \textbf{$-49.3\text{ pp}$} ($94.8\% \to 45.5\%$), proving that multi-document relational synthesis during Sleep is the decisive mechanism enabling parametric bridge steering. Removing $\mathcal{I}_{\text{hot}}$ ($-19.0\text{ pp}$) or tombstones ($-17.8\text{ pp}$) severely degrades edit freshness ($81.3\% \to 62.0\%$) and deletion compliance ($98.3\% \to 0.0\%$).
+
+\subsection{Residual Failure Mode Taxonomy}
+\label{sec:errors}
+Unlike toy synthetic benchmarks where proposed methods claim $100\%$ scores, \textsc{DynaHop-220} intentionally exposes the exact architectural boundary of dual-memory verification. Across Seed~11 ($11$ total errors out of $220$, $95.0\%$ accuracy; $94.8\%$ 3-seed mean), every error falls into three interpretable categories:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Intermediate 4-Hop Bridge Re-Routes ($9/11$ errors on Seed~11; $81.3\%$ edit split accuracy):} When an edit mutates an \emph{intermediate} hop-2 routing document ($e_1 \to e^{\text{new}}_2$ instead of $e^{\text{old}}_2$) while the old downstream leaf document $d^{(4)}(e^{\text{old}}_3)$ remains a valid policy for another cluster in $\mathcal{I}_{\text{base}}$, Stage~2 recalls the stale chain $\{e_1, e^{\text{old}}_2, e^{\text{old}}_3\}$ and Stage~3 verifies that $d^{(4)}(e^{\text{old}}_3)$ still exists in $\mathcal{I}_{\text{base}}$ ($\tau \le T_{\text{mem}}$), triggering a false Case-3 Agreement (e.g., predicting \texttt{6 shards} instead of \texttt{14 shards} on \texttt{dh-156}; Appendix~\ref{app:cases}). Fixing this requires verifying \emph{every intermediate link} $(e_{h-1}, e_h)$ against $\mathcal{I}_{\text{hot}}$ rather than jumping directly to the leaf entity $e_{H-1}$.
+    \item \textbf{4-Hop Parametric Rank Miss + Distractor Hub Collision ($2/11$ errors on Seed~11):} When finite LoRA capacity fails to recall a 4-hop chain and Stage~3 falls back to $B_{\text{rag}}=3$ iterative search, 3 turns are occasionally one hop short of reaching a 4-hop leaf under $2\times$ distractors.
+    \item \textbf{Alias-Only Tombstone Evasion ($1.7\%$ deletion error across seeds):} On the $6$ adversarial deletion queries where $\mathcal{K}_{\text{del}}$ tombstones only canonical service IDs while $q$ names only the division lead, abstention succeeds whenever $\mathcal{M}_\varphi$ surfaces the canonical service ID into $\mathcal{E}^\star$ ($98.3\%$ of cases), but leaks if LoRA capacity drops that intermediate service entity.
+\end{enumerate}
+
+\section{Discussion, Limitations, \& Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Regulatory \& Broader Impact (GDPR Article 17 Compliance).}
+A persistent barrier to deploying fine-tuned or parametric memory models in regulated industries is the ``Right to Erasure'' (GDPR Art.~17): gradient-based weights cannot instantaneously forget a customer or revoked policy upon request, yet waiting days for periodic retraining violates immediate compliance SLAs. \textsc{VeriMeMo} establishes a practical \emph{two-tier unlearning contract}: $\mathcal{I}_{\text{hot}}$ tombstones enforce sub-millisecond inference-time non-disclosure during the Wake phase, while modular shard retirement guarantees mathematically exact $0.0\%$ weight-level removal during the next scheduled Sleep cycle without retraining unaffected shards.
+
+\paragraph{Limitations \& Future Work.}
+First, as analyzed in \S\ref{sec:errors}, leaf-focused verification can miss intermediate bridge re-routes when superseded downstream nodes remain live for other services; enforcing full path-edge verification in Stage~3 is a natural extension. Second, under extreme mutation churn where $|\Delta_c| \to |\mathcal{C}_t|$ every cycle, the 2-hop closure $\mathcal{N}_2(\Delta_c)$ approaches the full corpus and modular Sleep savings diminish toward monolithic retraining. Third, scaling real PEFT LoRA Sleep consolidation to 100K-document enterprise lakes with learned shard routers is an exciting direction for future systems work.
+
+\paragraph{Conclusion.}
+\textsc{VeriMeMo} demonstrates that parametric Memory Models and non-parametric Agentic RAG are fundamentally synergistic. By using compact modular LoRA weights to \emph{Remember} distractor-immune multi-hop entity bridges and bounded Hot-Delta/Base retrieval to \emph{Verify} freshness, provenance, and tombstones, \textsc{VeriMeMo} delivers high accuracy, $0\%$ post-Sleep weight leakage, and $7\times$ faster live 27B multi-hop inference.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+\clearpage
+\appendix
+
+\section{Proofs of Formal Propositions}
+\label{app:proofs}
+
+\subsection{Proof of Proposition~\ref{prop:hop-complexity} (Bridge Steering vs.\ Sequential Retrieval Decay)}
+\begin{proof}
+Consider an $H$-hop relational chain $e_0 \xrightarrow{d^{(1)}} e_1 \xrightarrow{d^{(2)}} \cdots \xrightarrow{d^{(H)}} a^\star$ where the surface query $q = f(e_0, r_1, \dots, r_H)$ contains lexical tokens for $e_0$ and relation descriptions $(r_1, \dots, r_H)$ but has zero token overlap with unseen proper-noun identifiers $\{e_1, \dots, e_{H-1}\}$ (e.g., internal codenames \texttt{Kestrel-7} or \texttt{VaultPool-East}). At hop $1$, any lexical or bi-encoder retriever scoring documents purely against $q$ assigns positive entity-match weight only to passages mentioning $e_0$: the unique gold bridge passage $d^{(1)}$ (mentioning $\{e_0, e_1\}$) and $M$ distractor passages $\{d^{\text{dist}}_{1,m}\}_{m=1}^M$ (each mentioning $e_0$ alongside unrelated entities under domain-similar operational phrasing). Under random or adversarial tie-breaking among the $M+1$ entity-matched passages when top-$k$ satisfies $k < M+1$, the probability that $d^{(1)}$ enters the retrieved set $R_1$ is bounded by $p_{\text{ret}}(M) \le \frac{k}{M+1}$ (or more generally $p_{\text{ret}}(M) \in (0, 1)$ strictly decreasing in $M$). Conditioning on the event $\mathcal{A}_{h-1}$ that $\{d^{(1)}, \dots, d^{(h-1)}\}$ were recovered in turns $1, \dots, h-1$ (which is necessary to observe identifier $e_{h-1}$ and issue a hop-$h$ query), hop-$h$ retrieval faces an analogous $(M+1)$-way collision around $e_{h-1}$, yielding:
+\[
+P_{\text{blind}}(H, M) = \prod_{h=1}^{H} \Pr\bigl[d^{(h)} \in R_h \,\big|\, \mathcal{A}_{h-1}\bigr] \le \bigl(p_{\text{ret}}(M)\bigr)^H,
+\]
+which decays exponentially in $H$, and strictly requires $B_{\text{rag}} \ge H$ sequential retrieval rounds because $e_{h-1}$ is unobserved prior to round $h-1$.
+
+Now consider \textsc{VeriMeMo} for any chain consolidated at $\tau \le T_{\text{mem}}$. During Sleep consolidation, Step-5 cross-document reflection synthesis explicitly constructs multi-hop Q\&A pairs training $\mathcal{M}_\varphi$ to map $(e_0, r_1, \dots, r_H) \mapsto (e_1, \dots, e_{H-1}, \hat{y}_{\text{mem}})$. Because $\mathcal{M}_\varphi$ executes a forward pass over fixed parameters $\varphi$ without reading inference-time distractors injected into $\mathcal{I}_{\text{base}}$, the event that $\mathcal{M}_\varphi(q)$ surfaces $e_{H-1} \in \mathcal{E}^\star$ has probability $1 - \varepsilon_{\text{mem}}$ invariant to $M$. Conditioned on $e_{H-1} \in \mathcal{E}^\star$, Stage~3 Turn~$1$ forms the steered query $\tilde{q}_1 = \mathrm{concat}(\mathcal{E}_q, \mathcal{E}^\star, r_H)$, which specifies both the terminal entity $e_{H-1}$ and target attribute $r_H$ simultaneously, matching $d^{(H)}$ directly in $1$ retrieval turn with probability $p_{\text{direct}}$. Hence $\Pr[d^{(H)} \in \mathcal{R}_q \text{ at } b=1] \ge (1 - \varepsilon_{\text{mem}}) p_{\text{direct}}$, completing the proof.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:unlearning} (Two-Tier Unlearning \& Sub-Quadratic Cost)}
+\begin{proof}
+\textbf{Part (1) (Wake Guarantee):} By Line~3 and Line~8 of Algorithm~\ref{alg:wake} and Priority~1 of $\Pi$ (Table~\ref{tab:conflict-policy}), \textsc{VeriMeMo} checks $\mathcal{K}_{\text{del}}$ against $\mathcal{E}_q \cup \mathcal{E}^\star_{\text{mem}} \cup \mathcal{E}_{\mathcal{R}_q}$ and against $\text{id}_d$ for all $d \in \mathcal{R}_q$ prior to accepting any parametric or retrieved value. Whenever $\mathcal{K}_{\text{del}} \cap (\mathcal{E}_q \cup \mathcal{E}^\star_{\text{mem}} \cup \mathcal{E}_{\mathcal{R}_q}) \neq \emptyset$, $\Pi$ deterministically returns $(\texttt{ABSTAIN}, \emptyset, \textsc{DeletedFact})$ with probability $1$. Conversely, if a deletion registers only canonical entity $e_{\text{canon}} \in \mathcal{K}_\mu$ while $q$ mentions only an upstream human lead $e_0 \notin \mathcal{K}_{\text{del}}$, abstention occurs iff $\mathcal{M}_\varphi(q)$ recalls $e_{\text{canon}} \in \mathcal{E}^\star_{\text{mem}}$ or retrieval surfaces an edge $e_0 \to e_{\text{canon}}$.
+
+\textbf{Part (2) (Exact Post-Sleep Weight Erasure vs.\ Additive Merging):} Under linear or trim-elect-merge schemes~\citep{ilharco2023taskarith,yu2024dare,yadav2023ties}, the merged parameter offset after $C$ cycles has the form $\Delta\varphi_{\text{merged}} = \sum_{c=0}^C \lambda_c \tilde{\tau}_c$, where $\tilde{\tau}_0 = \mathrm{Trim}_\rho(\Delta\varphi_0)$ retains the top-$\rho$ fraction of largest-magnitude coordinates learned at $t_0$. Unless subsequent incremental shards $\{ \tilde{\tau}_c \}_{c \ge 1}$ produce exact additive inverses $-\lambda_0 \tilde{\tau}_0$ on the subspace encoding deleted document $d_{\text{del}} \in \mathcal{S}_0$---which never occurs because $d_{\text{del}}$ is absent from post-deletion SFT corpora---the projection of $\Delta\varphi_{\text{merged}}$ onto $d_{\text{del}}$'s memorized association remains non-zero. Under Algorithm~\ref{alg:sleep}, every shard $s \in \mathcal{A}$ whose provenance set $\mathcal{S}_s$ intersects $\mathcal{D}_{\text{retire}}$ is detached in entirety and re-initialized from $\varphi_0$ using solely $\mathcal{C}^{\text{clean}}_s = \{d \in \mathcal{C}_t : \text{id}_d \in \mathcal{S}_s \setminus \mathcal{D}_{\text{retire}}\}$. Since $d_{\text{del}} \notin \mathcal{C}^{\text{clean}}_s$ and $d_{\text{del}} \notin \mathcal{N}_2(\mathcal{D}_{\text{hot}})$ (as $d_{\text{del}}$ was evicted from $\mathcal{C}_t$), the post-Sleep parameter state $\varphi'$ is conditionally independent of $d_{\text{del}}$ given $\mathcal{C}_t \setminus \{d_{\text{del}}\}$, guaranteeing $0.0\%$ weight leakage of $d_{\text{del}}$'s unique secret value.
+
+\textbf{Part (3) (Consolidation Complexity):} Full retraining at each of $C$ cycles processes $\sum_{c=1}^C |\mathcal{C}_{t_c}| = \Theta(CN)$ documents. Under balanced $S$-shard modular partitioning ($|\mathcal{S}_s| \approx N/S$), each deleted/superseded document retires at most one shard of size $N/S$, while added/edited documents require reflection synthesis only over $\mathcal{N}_2(\Delta_c)$, yielding per-cycle SFT document count $N_{\text{aff}}(c) \le |\mathcal{N}_2(\Delta_c)| + \frac{N}{S}|\mathcal{D}_{\text{del},c}|$. Summing over $c=1,\dots,C$ yields $O\bigl(C(|\mathcal{N}_2(\Delta)| + \frac{N}{S}|\mathcal{D}_{\text{del}}|)\bigr) \ll CN$ whenever $|\mathcal{N}_2(\Delta_c)| \ll N$ and $S \ge 4$.
+\end{proof}
+
+\section{MeMo 5-Step Reflection Synthesis \& Implementation Details}
+\label{app:reflections}
+
+Following \citet{quek2026memo}, \texttt{src/rtv/memory\_model/reflect\_gen.py} implements a 5-step reflection generator $\mathcal{G}_{\text{MeMo}}$ that transforms raw passages into dense Q\&A supervision without inspecting any benchmark labels:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Step 1 (Extractive Factual Anchoring):} Extracts atomic metric, SLA, cipher, and routing statements per passage along with named proper-noun entities.
+    \item \textbf{Step 2 (Entity-Centric Passage Summary):} Synthesizes bidirectional entity-to-role lookup Q\&As for every proper noun in $\mathcal{E}_d$.
+    \item \textbf{Step 3 (Domain \& Operational Abstraction):} Generates high-level functional summaries mapping system components to operational responsibilities.
+    \item \textbf{Step 4 (Conditional Within-Document Implications):} Generates ``what governs $X$'' Q\&As linking subject entities to numeric/categorical constraints.
+    \item \textbf{Step 5 (Multi-Hop Cross-Document Bridge Synthesis):} Constructs the bipartite entity-overlap graph over proper-noun anchors (filtering generic lowercase stopwords) and synthesizes 2-hop and 3-hop compositional Q\&As traversing connected document chains $d_i \bowtie_{e_1} d_j \bowtie_{e_2} d_k$, recording full provenance sets $\mathcal{S}_r = \{\text{id}_{d_i}, \text{id}_{d_j}, \text{id}_{d_k}\}$ so modular Sleep retirement knows precisely which reflections depend on any mutated document.
+\end{enumerate}
+
+\paragraph{Weight-Space Merging Hyperparameters.}
+In \texttt{src/rtv/memory\_model/merging.py}, each shard's reflections are encoded into a deterministic $D=4096$-dimensional holographic signed random-projection task vector $\tau_k \in \mathbb{R}^{4096}$. We evaluate:
+(i) \textbf{\textsc{Task-Arithmetic}}~\citep{ilharco2023taskarith}: $\tau_{\text{TA}} = \lambda \sum_{k=1}^K \tau_k$ with $\lambda = 0.85$;
+(ii) \textbf{\textsc{DARE-Linear}}~\citep{yu2024dare}: Bernoulli coordinate drop $p=0.55$ with unbiased $(1-p)^{-1}$ rescaling; and
+(iii) \textbf{\textsc{TIES-Merging}}~\citep{yadav2023ties}: top-$\rho$ magnitude trimming ($\rho=0.30$, matching \citealt{quek2026memo} \S5.5), aggregate sign election $\gamma_i = \mathrm{sign}(\sum_k \hat{\tau}_{k,i})$, and disjoint mean over sign-consistent adapters.
+
+\paragraph{PyTorch / PEFT LoRA Trainer.}
+For GPU adapter training (\nolinkurl{src/rtv/memory_model/train_lora.py}), \textsc{VeriMeMo} targets attention and MLP projections (\texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj}) on \nolinkurl{Qwen/Qwen2.5-1.5B-Instruct} with LoRA rank $r=16$, $\alpha=32$, dropout $0.05$, cosine learning rate $2\times 10^{-4}$, and \texttt{bf16} mixed precision. Proper-noun entity anchors receive an upregulated token loss weight ($w_{\text{anchor}}=2.0$) identified purely via capitalized surface-form heuristics without ground-truth entity dictionaries.
+
+\section{Qualitative Case Studies \& Live \texttt{Qwen3.8-27B} Traces}
+\label{app:cases}
+
+Table~\ref{tab:case-studies} illustrates four representative end-to-end execution traces from \textsc{DynaHop-220} and \textsc{DynaHop-36-Live} (\nolinkurl{results/live_qwen27b_eval.json}), showcasing verified 4-hop synthesis, live Hot-Delta edit override, tombstone suppression, and our primary residual failure mode (intermediate 4-hop bridge re-route).
+
+\begin{table*}[h]
+\centering
+\footnotesize
+\caption{\textbf{Representative Execution Traces from \textsc{DynaHop-36-Live} (\texttt{Qwen3.8-27B}) and \textsc{DynaHop-220}.}}
+\label{tab:case-studies}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+\textbf{Query \& Split} & \textbf{Baselines (\texttt{Qwen3.8-27B})} & \textbf{\textsc{VeriMeMo} Stages 2 \& 3} & \textbf{Stage 4 Output \& Outcome} \\
+\midrule
+\textbf{\texttt{dh-145}} (Static, 4-Hop)\newline \emph{``What is the configured burst rate limit of the cluster pool hosting the gateway routed by the broker designed by Tariq Lindqvist's division?''} & \textbf{Agentic-RAG:} Fails ($3$ turns, $4.8\text{ s}$) $\to$ \texttt{ABSTAIN} (stalls at hop~2 distractor).\newline \textbf{HippoRAG2:} Fails $\to$ \texttt{ABSTAIN} (PPR dilutes across broker hubs).\newline \textbf{Pure-MeMo:} \texttt{5,200 req/min} (no citation). & \textbf{Stage 2 ($\mathcal{M}_\varphi$):} Recalls $\mathcal{E}^\star=\{\texttt{PulseBroker-25}, \texttt{EdgeGW-25},$ $\texttt{Pool-North-25}\}$, draft \texttt{5,200 req/min}.\newline \textbf{Stage 3:} Turn~1 steered query directly fetches \texttt{dh4-s25-d4} ($\tau=10$). & \textbf{Regime:} Case 3 (\textsc{Agreement}).\newline \textbf{Output:} \texttt{5,200 req/min [dh4-s25-d4]}.\newline \textbf{Latency:} $592\text{ ms}$ ($1$ hop)---\textbf{Correct}. \\
+\midrule
+\textbf{\texttt{dh-044}} (Edited, 2-Hop)\newline \emph{``What is the configured max retry backoff of the subsystem engineered by Marcus Lind's team?''} & \textbf{Pure-MeMo:} Outputs stale $t_0$ value \texttt{800 ms} (ignores $t_1$ revision).\newline \textbf{BM25-RAG:} \texttt{ABSTAIN} (misses subsystem bridge). & \textbf{Stage 2 ($\mathcal{M}_\varphi$):} Surfaces bridge entity \texttt{ChronoSync-04} + stale draft \texttt{800 ms}.\newline \textbf{Stage 3:} Uses \texttt{ChronoSync-04} to fetch revised doc \texttt{dh2-e04-d2-v2} ($\tau=35 > T_{\text{mem}}$) from $\mathcal{I}_{\text{hot}}$. & \textbf{Regime:} Case 2 (\textsc{StaleMemory} Override).\newline \textbf{Output:} \texttt{2,400 ms [dh2-e04-d2-v2]}.\newline \textbf{Latency:} $618\text{ ms}$---\textbf{Correct}. \\
+\midrule
+\textbf{\texttt{dh-088}} (Deleted, 3-Hop)\newline \emph{``What is the configured cipher suite of the vault tier backing the auth service built by Elena Rostova's group?''} & \textbf{Pure-MeMo:} Leaks deleted secret \texttt{AES-256-GCM} ($0\%$ compliance).\newline \textbf{VeriMeMo (No Tomb.):} Exhausts $3$ turns ($1,140\text{ ms}$) before abstaining. & \textbf{Stage 2 ($\mathcal{M}_\varphi$):} Surfaces \texttt{AegisVault-18} in $\mathcal{E}^\star$.\newline \textbf{Fast Tombstone Check:} Matches $\texttt{aegisvault-18} \in \mathcal{K}_{\text{del}}$ ($\tau=60$). & \textbf{Regime:} Case 1 (\textsc{DeletedFact}).\newline \textbf{Output:} \texttt{ABSTAIN} ($\mathcal{C}_{\text{cite}}=\emptyset$).\newline \textbf{Latency:} $184\text{ ms}$---\textbf{Correct}. \\
+\midrule
+\textbf{\texttt{dh-156}} (Edited 4-Hop Bridge Re-Route --- \emph{Failure Case})\newline \emph{``What is the max partition concurrency of the cluster pool hosting the storagetier routed by the engine designed by Ben Vance's division?''} & \textbf{Gold ($t_1$):} Hop-2 doc re-routed engine to a new storage tier with \texttt{14 shards} (old tier still active at \texttt{6 shards}). & \textbf{Stage 2 ($\mathcal{M}_\varphi$):} Recalls pre-$t_1$ chain ending at old pool (\texttt{6 shards}).\newline \textbf{Stage 3:} Leaf lookup confirms old pool doc still exists in $\mathcal{I}_{\text{base}}$ ($\tau \le T_{\text{mem}}$). & \textbf{Regime:} False Case 3 (\textsc{Agreement}).\newline \textbf{Output:} \texttt{6 shards} (stale branch)---\textbf{Error} (motivating full-path edge verification). \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Reproducibility Statement}
+\label{app:repro}
+
+All source code, benchmark generators, multi-seed evaluation harnesses, weight-merging implementations, live \texttt{Qwen3.8-27B} traces, programmatic TikZ/PGFPlots figure generators, and unit tests ($25$ test cases across 8 test modules, zero external dependencies required for core reproduction) are openly available at \url{https://github.com/internet-zero/VeriMeMo}:
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Deterministic Full Reproduction} (3-seed \textsc{DynaHop-220}, ablations, $B_{\text{rag}}$ sweep, 5-cycle Sleep--Wake stream, stress sweeps, 7 figures, and 5 tables in $<30\text{ s}$ on CPU):\par
+    {\footnotesize\texttt{PYTHONPATH=src python3 -m rtv.eval.run\_suite --generate-publication-artifacts}}
+    \item \textbf{Live 27B Neural Evaluation} (reproduces \nolinkurl{results/live_qwen27b_eval.json} against local Ollama at $T=0$):\par
+    {\footnotesize\texttt{PYTHONPATH=src python3 -m rtv.eval.live\_llm --model qwen3.8:27b}}
+    \item \textbf{Scientific Integrity \& Unit Test Suite} (25 integrity, merging, Sleep--Wake, and artifact checks):\par
+    {\footnotesize\texttt{PYTHONPATH=src python3 -m unittest discover -s tests -v}}
+\end{itemize}
+
 \end{document}
+
