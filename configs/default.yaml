@@ -1,0 +1,36 @@
+experiment:
+  name: verimemo-dynamic-multihop
+  seed: 42
+  dataset: synthetic_multihop   # synthetic_multihop | musique
+  limit: 200
+  distractor_multiplier: 1
+
+executive:
+  provider: offline             # offline | openai_compatible
+  model: gpt-4o-mini
+  base_url: null
+  temperature: 0.0
+  max_rag_turns: 3
+  strict_verification: true
+
+memory_model:
+  base_model: Qwen/Qwen2.5-1.5B-Instruct
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  learning_rate: 2.0e-4
+  num_epochs: 3
+  batch_size: 4
+  shard_strategy: time_window   # time_window | topic
+  merge_method: ties            # ties | dare_linear | router
+
+retrieval:
+  top_k: 5
+  bm25_weight: 0.6
+  dense_weight: 0.4
+  hot_delta_flush_threshold: 50
+
+dynamic_mutations:
+  num_edits: 50
+  num_additions: 20
+  num_deletions: 30
