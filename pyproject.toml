@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verimemo"
+version = "0.1.0"
+description = "VeriMeMo: Verifiable Memory as a Model — Coupling Parametric Memory Models with Agentic RAG for Dynamic Knowledge"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["openai>=1.40.0", "pyyaml>=6.0"]
+datasets = ["datasets>=2.20.0"]
+train = [
+    "torch>=2.3.0",
+    "transformers>=4.44.0",
+    "peft>=0.12.0",
+    "accelerate>=0.33.0",
+]
+dev = ["pytest>=8.0.0", "ruff>=0.6.0"]
+
+[project.scripts]
+rtv-eval = "rtv.eval.run_suite:main"
+rtv-train = "rtv.memory_model.train_lora:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
