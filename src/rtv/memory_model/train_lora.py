@@ -16,6 +16,23 @@ def _tokenize(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z0-9][a-z0-9\-/]*", text.lower()) if len(t) > 1}
 
 
+_NAMED_ANCHOR_RE = re.compile(
+    r"\b(?:[A-Z][a-z]+(?:\s+[A-Z][a-zA-Z'\-]+)+|[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+|[A-Z][a-z]+[A-Z][A-Za-z0-9]*)\b"
+)
+
+
+def _is_named_entity(ent: str) -> bool:
+    """True for proper nouns, service codenames, and IDs (MeMo Step 4 Named Entities),
+    False for lowercase generic attribute nouns ('payload size', 'search', 'tracing')."""
+    stripped = ent.strip()
+    return bool(stripped) and (stripped[0].isupper() or any(ch.isdigit() for ch in stripped))
+
+
+def _extract_query_named_anchors(question: str) -> list[str]:
+    q_stripped = re.sub(r"^(?:What|Which|Who|Where|When|How)\b\s+", "", question.strip())
+    return [m.group(0) for m in _NAMED_ANCHOR_RE.finditer(q_stripped)]
+
+
 class ParametricMemoryModel(Protocol):
     def query(self, question: str, hint_entities: list[str] | None = None) -> MemoryResponse:
         ...
@@ -66,28 +83,53 @@ class InMemoryParametricModel:
         q_lower = question.lower()
         q_tokens = _tokenize(question)
         hints = [h.lower() for h in (hint_entities or [])]
+        query_anchors = [a.lower() for a in _extract_query_named_anchors(question)]
 
         best_score = 0.0
         best_match: tuple[str, ReflectionQA] | None = None
 
         for shard_id, refl in self.active_reflections():
-            # Score entity overlap heavily (mirrors memorized entity-bridge recall)
-            ent_hits = 0.0
+            named_hits = 0.0
+            attr_hits = 0.0
+            refl_ents_lower = [e.lower() for e in refl.entities]
+
             for ent in refl.entities:
                 el = ent.lower()
+                is_named = _is_named_entity(ent)
                 if el in q_lower or any(el == h for h in hints):
-                    ent_hits += 3.0
-                else:
+                    if is_named:
+                        named_hits += 3.5
+                    else:
+                        attr_hits += 0.6
+                elif is_named:
                     overlap = len(_tokenize(ent) & q_tokens)
-                    ent_hits += 0.8 * overlap
+                    named_hits += 0.6 * overlap
 
+            # If the user query explicitly names proper-noun anchors (e.g., 'David Cho',
+            # 'Privacy Audit') and no hint override was supplied, require at least one
+            # named anchor match in the reflection's entities or question text so generic
+            # attribute phrases ('API rate limit') do not spuriously fire.
+            refl_q_lower = refl.question.lower()
+            if query_anchors and not hints:
+                anchor_matched = False
+                for anch in query_anchors:
+                    if any(anch in re_ent or re_ent in anch for re_ent in refl_ents_lower):
+                        anchor_matched = True
+                        break
+                    if anch in refl_q_lower:
+                        anchor_matched = True
+                        named_hits += 3.0
+                        break
+                if not anchor_matched:
+                    continue
+
+            ent_hits = named_hits + attr_hits
             q_overlap = len(_tokenize(refl.question) & q_tokens) * 0.25
             step_bonus = 1.5 if refl.step == "cross_doc" else (0.5 if refl.step == "direct" else 0.0)
-            # Newer shard tie-break
             recency_bonus = refl.timestamp * 0.01
             score = ent_hits + q_overlap + step_bonus + recency_bonus
 
-            if ent_hits >= 2.0 and score > best_score:
+            if named_hits >= 2.5 and score > best_score:
                 best_score = score
                 best_match = (shard_id, refl)
 
