@@ -1,0 +1,55 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.5cm,
+    xlabel={Reasoning Chain Depth (Hops)},
+    ylabel={Accuracy (\%)},
+    xtick={2,3,4},
+    xticklabels={2-Hop, 3-Hop, 4-Hop},
+    ymin=0, ymax=112,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    title={\small (a) Multi-Hop Depth Scaling (\textsc{DynaHop-220})},
+]
+\addplot[color=purple!80!black, mark=*, very thick] coordinates {(2,100.0) (3,100.0) (4,77.3)};
+\addplot[color=teal!80!black, mark=square*, thick] coordinates {(2,74.3) (3,89.0) (4,26.0)};
+\addplot[color=orange!85!black, mark=triangle*, thick] coordinates {(2,78.6) (3,85.0) (4,26.0)};
+\addplot[color=gray!70!black, mark=diamond*, thick, dashed] coordinates {(2,32.9) (3,34.3) (4,45.3)};
+\addplot[color=blue!70!black, mark=x, thick, dotted] coordinates {(2,1.4) (3,23.0) (4,12.0)};
+\legend{VeriMeMo, HippoRAG2, Agentic-RAG, Pure-MeMo, BM25-RAG}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.5cm,
+    xlabel={Live \texttt{Qwen3.8-27B} Latency (s / query)},
+    ylabel={Overall Accuracy (\%)},
+    xmin=0.1, xmax=5.2,
+    ymin=10, ymax=105,
+    ymajorgrids=true,
+    xmajorgrids=true,
+    grid style={dashed, gray!28},
+    title={\small (b) Live Neural Accuracy--Latency Frontier},
+]
+\addplot[only marks, mark=*, mark size=3.1pt, color=blue!75!black] coordinates {(1.24,30.6)} node[above, font=\scriptsize] {BM25-RAG};
+\addplot[only marks, mark=*, mark size=3.1pt, color=teal!80!black] coordinates {(1.60,77.8)} node[below, font=\scriptsize] {HippoRAG2};
+\addplot[only marks, mark=*, mark size=3.1pt, color=orange!85!black] coordinates {(4.57,77.8)} node[above left, font=\scriptsize] {Agentic-RAG};
+\addplot[only marks, mark=*, mark size=3.1pt, color=gray!75!black] coordinates {(0.50,19.4)} node[right, font=\scriptsize] {Pure-MeMo};
+\addplot[only marks, mark=*, mark size=3.1pt, color=violet!70!black] coordinates {(1.09,88.9)} node[below, font=\scriptsize] {No-Tomb.};
+\addplot[only marks, mark=*, mark size=3.1pt, color=purple!85!black] coordinates {(0.65,88.9)} node[above right, font=\scriptsize] {VeriMeMo};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Compositional Depth Scaling and Live 27B Neural Latency.} (a) Graph-based \textsc{HippoRAG2} and iterative \textsc{Agentic-RAG} reach $84.0\text{--}89.0\%$ on 3-hop chains but drop sharply to $26.0\%$ at 4 hops due to bridge dilution and turn exhaustion, whereas \textsc{VeriMeMo} sustains $77.3\%$ on 4-hop chains via Step-5 parametric entity surfacing. (b) Under live \texttt{Qwen3.8-27B} inference (\textsc{DynaHop-36-Live}), \textsc{VeriMeMo} achieves $88.9\%$ accuracy at $0.65\text{ s/query}$---a $7.06\times$ speedup and $2.52\times$ token reduction over \textsc{Agentic-RAG} ($4.57\text{ s/query}$).}
+\label{fig:hop-and-live}
+\end{figure*}

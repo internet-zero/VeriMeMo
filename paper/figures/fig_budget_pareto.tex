@@ -1,0 +1,53 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.4cm,
+    xlabel={Verification Retrieval Budget $B_{\text{rag}}$ (Max Hops)},
+    ylabel={Score (\%)},
+    xtick={0,1,2,3,4},
+    ymin=0, ymax=108,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    title={\small (a) Verification Budget $B_{\text{rag}}$ Sensitivity},
+]
+\addplot[color=purple!85!black, mark=*, very thick] coordinates {(0,18.2) (1,76.4) (2,85.8) (3,94.8) (4,94.8)};
+\addplot[color=orange!85!black, mark=square*, thick] coordinates {(0,0.0) (1,72.0) (2,81.3) (3,81.3) (4,81.3)};
+\addplot[color=teal!80!black, mark=triangle*, thick, dashed] coordinates {(0,18.2) (1,74.6) (2,85.8) (3,94.8) (4,94.8)};
+\legend{Overall Acc., Edit Fresh., Cite Faith.}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.4cm,
+    xlabel={Average Context Tokens / Query},
+    ylabel={Overall Accuracy (\%)},
+    xmin=50, xmax=480,
+    ymin=5, ymax=108,
+    ymajorgrids=true,
+    xmajorgrids=true,
+    grid style={dashed, gray!28},
+    title={\small (b) \textsc{DynaHop-220} Accuracy--Token Frontier},
+]
+\addplot[only marks, mark=*, mark size=3.0pt, color=blue!75!black] coordinates {(128,13.6)} node[right, font=\scriptsize] {BM25-RAG};
+\addplot[only marks, mark=*, mark size=3.0pt, color=teal!80!black] coordinates {(152,70.0)} node[above right, font=\scriptsize] {HippoRAG2};
+\addplot[only marks, mark=*, mark size=3.0pt, color=orange!85!black] coordinates {(369,69.5)} node[below left, font=\scriptsize] {Agentic-RAG};
+\addplot[only marks, mark=*, mark size=3.0pt, color=brown!80!black] coordinates {(441,59.6)} node[below, font=\scriptsize] {HyDE-RAG};
+\addplot[only marks, mark=*, mark size=3.0pt, color=gray!75!black] coordinates {(74,36.4)} node[above right, font=\scriptsize] {Pure-MeMo};
+\addplot[only marks, mark=*, mark size=3.0pt, color=violet!65!black] coordinates {(402,77.0)} node[below right, font=\scriptsize] {No-Tomb.};
+\addplot[only marks, mark=*, mark size=3.0pt, color=purple!85!black] coordinates {(362,94.8)} node[above left, font=\scriptsize] {VeriMeMo};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Verification Budget Scaling and Token Efficiency.} (a) A single verification hop ($B_{\text{rag}}=1$) already lifts \textsc{VeriMeMo} to $76.4\%$ overall accuracy---surpassing 3-turn \textsc{Agentic-RAG} ($69.1\%$) and \textsc{HippoRAG2} ($70.0\%$)---while $B_{\text{rag}}=3$ reaches $94.8\%$ and early-stops at $1.31$ average hops. (b) \textsc{VeriMeMo} dominates the accuracy--token Pareto frontier ($94.8\%$ at $362$ tokens vs.\ $59.6\%$ at $441$ tokens for \textsc{HyDE-RAG}).}
+\label{fig:budget-pareto}
+\end{figure*}

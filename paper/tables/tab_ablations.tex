@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Component Ablations and Verification Budget Sweep on \textsc{DynaHop-220}} (3 seeds).}
+\label{tab:ablations}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Configuration} & \textbf{Overall (\%)} & \textbf{Static} & \textbf{Added} & \textbf{Edit} & \textbf{Del.} & \textbf{Tokens} \\
+\midrule
+\textbf{Full VeriMeMo} & \textbf{94.8$\pm$0.7} & \textbf{98.5} & \textbf{100.0} & \textbf{81.3} & \textbf{98.3} & \textbf{362} \\
+\midrule
+w/o Tombstones & 77.0$\pm$0.3 & 98.5 & 100.0 & 81.3 & 0.0 & 402 \\
+w/o Hot-Delta Store & 75.8$\pm$0.5 & 98.5 & 50.0 & 62.0 & 67.5 & 264 \\
+w/o Strict Verification & 94.8$\pm$0.7 & 98.5 & 100.0 & 81.3 & 98.3 & 362 \\
+w/o Step-5 CrossDoc & 45.5$\pm$0.0 & 27.8 & 100.0 & 50.0 & 25.0 & 500 \\
+w/o Memory Model & 23.2$\pm$0.0 & 1.1 & 100.0 & 18.0 & 2.5 & 426 \\
+\midrule
+Budget $B_{\text{rag}}=0$ & 18.2$\pm$0.0 & 0.0 & 0.0 & 0.0 & 100.0 & 79 \\
+Budget $B_{\text{rag}}=1$ & 76.4$\pm$0.9 & 98.5 & 10.0 & 72.0 & 98.3 & 297 \\
+Budget $B_{\text{rag}}=2$ & 85.8$\pm$0.7 & 98.5 & 50.0 & 81.3 & 98.3 & 340 \\
+Budget $B_{\text{rag}}=4$ & 94.8$\pm$0.7 & 98.5 & 100.0 & 81.3 & 98.3 & 362 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

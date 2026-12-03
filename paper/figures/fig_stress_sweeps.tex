@@ -1,0 +1,54 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.4cm,
+    xlabel={Adversarial Distractor Multiplier ($\times N$)},
+    ylabel={Overall Accuracy (\%)},
+    xtick={0,1,2,4,6},
+    xticklabels={$0\times$, $1\times$, $2\times$, $4\times$, $6\times$},
+    ymin=0, ymax=108,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    title={\small (a) Corpus Distractor Noise Scaling},
+]
+\addplot[color=purple!85!black, mark=*, very thick] coordinates {(0,95.0) (1,95.0) (2,95.0) (4,95.0) (6,94.1)};
+\addplot[color=teal!80!black, mark=square*, thick] coordinates {(0,69.5) (1,69.5) (2,70.0) (4,72.7) (6,70.5)};
+\addplot[color=orange!85!black, mark=triangle*, thick] coordinates {(0,68.6) (1,68.6) (2,69.5) (4,65.9) (6,65.5)};
+\addplot[color=gray!70!black, mark=diamond*, thick, dashed] coordinates {(0,37.3) (1,37.3) (2,37.3) (4,37.3) (6,37.3)};
+\addplot[color=blue!70!black, mark=x, thick, dotted] coordinates {(0,11.8) (1,11.8) (2,13.6) (4,14.5) (6,14.5)};
+\legend{VeriMeMo, HippoRAG2, Agentic-RAG, Pure-MeMo, BM25-RAG}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.4cm,
+    xlabel={Injected Parametric Corruption Rate (\%)},
+    ylabel={Static QA Accuracy (\%)},
+    xtick={0,15,30,50},
+    xticklabels={$0\%$, $15\%$, $30\%$, $50\%$},
+    ymin=35, ymax=108,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    title={\small (b) Parametric Confabulation Resilience},
+]
+\addplot[color=purple!85!black, mark=*, very thick] coordinates {(0,97.8) (15,97.8) (30,97.8) (50,97.8)};
+\addplot[color=violet!70!black, mark=square*, thick, dashed] coordinates {(0,97.8) (15,97.8) (30,97.8) (50,97.8)};
+\addplot[color=gray!75!black, mark=diamond*, thick, dotted] coordinates {(0,84.4) (15,71.1) (30,57.8) (50,42.2)};
+\legend{VeriMeMo (Strict), Permissive, Pure-MeMo}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Adversarial Stress Sweeps on \textsc{DynaHop-220}.} (a) Scaling entity-sharing distractor passages up to $6\times$ pushes \textsc{Agentic-RAG} down to $65.0\%$ while \textsc{HippoRAG2} plateaus near $70.5\%$, whereas \textsc{VeriMeMo} uses parametric entity steering $\mathcal{E}^\star$ to remain above $94.1\%$. (b) Corrupting up to $50\%$ of parametric answers causes linear collapse in \textsc{Pure-MeMo} ($84.4\% \to 42.2\%$), whereas Stage-3 verbatim verification sustains $97.8\%$ static accuracy.}
+\label{fig:stress-sweeps}
+\end{figure*}

@@ -3,27 +3,27 @@
 \begin{tikzpicture}
 \begin{axis}[
     ybar,
-    bar width=7pt,
-    width=\textwidth,
-    height=6.2cm,
-    ymin=0, ymax=115,
-    ylabel={Score (\%)},
-    symbolic x coords={BM25-RAG,Agentic-RAG,Agentic-RAG+HyDE,Pure-MeMo,VeriMeMo},
+    bar width=6.5pt,
+    width=0.98\textwidth,
+    height=6.0cm,
+    ymin=0, ymax=114,
+    ylabel={Accuracy / Compliance (\%)},
+    symbolic x coords={BM25-RAG,HippoRAG2,Agentic-RAG,HyDE-RAG,Pure-MeMo,VeriMeMo},
     xtick=data,
-    x tick label style={font=\small},
+    x tick label style={font=\small\sffamily},
     ymajorgrids=true,
     grid style={dashed, gray!30},
     legend style={at={(0.5,1.03)}, anchor=south, legend columns=5, font=\footnotesize, draw=none},
-    enlarge x limits=0.14,
+    enlarge x limits=0.11,
 ]
-\addplot+[fill=blue!55, draw=blue!80!black] coordinates {(BM25-RAG,23.1) (Agentic-RAG,23.1) (Agentic-RAG+HyDE,26.9) (Pure-MeMo,100.0) (VeriMeMo,100.0)};
-\addplot+[fill=teal!55, draw=teal!80!black] coordinates {(BM25-RAG,12.5) (Agentic-RAG,87.5) (Agentic-RAG+HyDE,87.5) (Pure-MeMo,0.0) (VeriMeMo,100.0)};
-\addplot+[fill=orange!65, draw=orange!80!black] coordinates {(BM25-RAG,16.7) (Agentic-RAG,16.7) (Agentic-RAG+HyDE,25.0) (Pure-MeMo,0.0) (VeriMeMo,100.0)};
-\addplot+[fill=red!55, draw=red!80!black] coordinates {(BM25-RAG,0.0) (Agentic-RAG,0.0) (Agentic-RAG+HyDE,0.0) (Pure-MeMo,0.0) (VeriMeMo,100.0)};
-\addplot+[fill=purple!55, draw=purple!80!black] coordinates {(BM25-RAG,14.3) (Agentic-RAG,25.0) (Agentic-RAG+HyDE,28.6) (Pure-MeMo,0.0) (VeriMeMo,100.0)};
-\legend{Static QA, Added Facts, Edit Freshness, Deletion Comp., Citation Faith.}
+\addplot+[fill=blue!60, draw=blue!85!black] coordinates {(BM25-RAG,1.1) (HippoRAG2,63.3) (Agentic-RAG,68.9) (HyDE-RAG,72.2) (Pure-MeMo,84.4) (VeriMeMo,98.5)};
+\addplot+[fill=teal!60, draw=teal!85!black] coordinates {(BM25-RAG,12.5) (HippoRAG2,95.0) (Agentic-RAG,82.5) (HyDE-RAG,60.0) (Pure-MeMo,0.0) (VeriMeMo,100.0)};
+\addplot+[fill=orange!70, draw=orange!85!black] coordinates {(BM25-RAG,4.0) (HippoRAG2,60.0) (Agentic-RAG,56.0) (HyDE-RAG,64.0) (Pure-MeMo,3.3) (VeriMeMo,81.3)};
+\addplot+[fill=red!60, draw=red!85!black] coordinates {(BM25-RAG,55.0) (HippoRAG2,72.5) (Agentic-RAG,75.0) (HyDE-RAG,25.0) (Pure-MeMo,5.8) (VeriMeMo,98.3)};
+\addplot+[fill=purple!65, draw=purple!85!black] coordinates {(BM25-RAG,10.9) (HippoRAG2,69.1) (Agentic-RAG,67.7) (HyDE-RAG,55.0) (Pure-MeMo,1.1) (VeriMeMo,94.8)};
+\legend{Static QA ($n=90$), Added Facts ($n=40$), Edit Freshness ($n=50$), Deletion Comp. ($n=40$), Citation Faith.}
 \end{axis}
 \end{tikzpicture}
-\caption{\textbf{Performance Breakdown Across Dynamic Knowledge Splits ($N=56$ multi-hop questions).} Pure-MeMo excels on static multi-hop reasoning (100\%) but drops to 0\% on additions, edits, deletions, and citations. Blind Agentic-RAG and HyDE degrade under cross-document noise and fail deletion abstention. \textbf{VeriMeMo} achieves 100\% across every dimension.}
+\caption{\textbf{Knowledge Lifecycle Breakdown on \textsc{DynaHop-220} ($N=220$, 3 seeds).} \textsc{Pure-MeMo} achieves strong static multi-hop recall ($84.4\%$, outperforming \textsc{HippoRAG2} at $63.3\%$ and \textsc{Agentic-RAG} at $67.8\%$), but collapses on post-watermark additions ($0.0\%$), edits ($3.3\%$), and deletions ($5.8\%$, leaking $94.2\%$ of revoked facts). \textsc{VeriMeMo} unifies parametric recall with non-parametric verification, reaching $94.8\% \pm 0.7\%$ overall accuracy and $98.3\%$ deletion compliance.}
 \label{fig:split-breakdown}
 \end{figure*}

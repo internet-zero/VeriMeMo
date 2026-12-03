@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Architectural Capability Comparison Across Knowledge-Intensive Reasoning Paradigms.} \textsc{VeriMeMo} is the only architecture satisfying all seven requirements of dynamic enterprise deployments without exposing unverified parametric weights.}
+\label{tab:paradigm-matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Paradigm} & \textbf{Deep 4-Hop} & \textbf{Distractor} & \textbf{Zero-Day} & \textbf{Sub-Second} & \textbf{$O(1)$ Instant} & \textbf{Zero Post-Sleep} & \textbf{Retrieved-Only} \\
+ & \textbf{Recall} & \textbf{Immunity} & \textbf{Additions} & \textbf{Edits} & \textbf{Unlearning} & \textbf{Weight Leak} & \textbf{Citations} \\
+\midrule
+Standard / Hybrid RAG & $\times$ & $\times$ & \checkmark & \checkmark & Partial$^\dagger$ & \checkmark & \checkmark \\
+Graph-RAG (\textsc{HippoRAG2} PPR) & Partial & Partial & \checkmark & Partial & Partial$^\dagger$ & \checkmark & \checkmark \\
+Iterative \textsc{Agentic-RAG} (+HyDE) & Partial & $\times$ & \checkmark & Partial & Partial$^\dagger$ & \checkmark & \checkmark \\
+\textsc{Pure-MeMo} (Parametric Only) & \checkmark & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+\textsc{MeMo} + Task-Arith / DARE / TIES & \checkmark & \checkmark & Partial & Partial & $\times$ & $\times$ ($90\%$ leak) & $\times$ \\
+\midrule
+\textbf{\textsc{VeriMeMo} (Ours)} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark ($0\%$ leak)} & \textbf{\checkmark} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+{\footnotesize $^\dagger$Index deletion removes target chunks from $\mathcal{I}_{\text{base}}$, but lexical/heuristic readers often hallucinate answers from surviving entity-sharing distractors.}
+\end{table*}

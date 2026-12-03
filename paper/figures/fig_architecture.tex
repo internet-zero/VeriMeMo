@@ -2,48 +2,50 @@
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.8cm and 1.1cm,
     font=\small\sffamily,
-    box/.style={rectangle, rounded corners=4pt, draw=black!75, thick, align=center, inner sep=6pt, minimum height=1.0cm},
-    exec/.style={box, fill=blue!10, draw=blue!70!black, minimum width=3.4cm},
-    mem/.style={box, fill=purple!10, draw=purple!70!black, minimum width=3.4cm},
-    rag/.style={box, fill=teal!10, draw=teal!70!black, minimum width=3.2cm},
-    store/.style={cylinder, shape border rotate=90, draw=orange!75!black, fill=orange!10, thick, align=center, inner sep=4pt, minimum width=2.8cm, minimum height=1.1cm, aspect=0.22},
-    sleep/.style={box, fill=gray!12, draw=gray!65!black, dashed, minimum width=3.2cm},
+    box/.style={rectangle, rounded corners=4pt, draw=black!75, thick, align=center, inner sep=5.5pt, minimum height=1.05cm},
+    stage/.style={box, fill=blue!7, draw=blue!70!black, minimum width=3.3cm},
+    mem/.style={box, fill=purple!9, draw=purple!75!black, minimum width=3.8cm},
+    rag/.style={box, fill=teal!9, draw=teal!75!black, minimum width=3.8cm},
+    pol/.style={box, fill=orange!10, draw=orange!80!black, minimum width=3.5cm},
+    store/.style={cylinder, shape border rotate=90, draw=orange!75!black, fill=orange!9, thick, align=center, inner sep=4pt, minimum width=2.85cm, minimum height=1.15cm, aspect=0.22},
+    sleep/.style={box, fill=gray!11, draw=gray!65!black, dashed, minimum width=3.9cm},
     arrow/.style={->, >=stealth, thick, draw=black!75},
-    darrow/.style={->, >=stealth, thick, dashed, draw=gray!70!black}
+    darrow/.style={->, >=stealth, thick, dashed, draw=purple!70!black}
 ]
-% User & Executive
-\node[box, fill=yellow!12, draw=orange!80!black, minimum width=2.2cm] (user) {\textbf{User Query} $q$};
-\node[exec, right=1.0cm of user] (exec) {\textbf{Frozen Executive} $\mathcal{M}_\theta$\\{\scriptsize (Black-box LLM)}};
+% Query & Stage 1
+\node[box, fill=yellow!14, draw=orange!80!black, minimum width=2.3cm] (query) {\textbf{Multi-Hop Query} $q$\\{\scriptsize e.g., 2--4 Hop Chain}};
+\node[stage, right=0.85cm of query] (s1) {\textbf{Stage 1: Decompose}\\{\scriptsize Atomic Clue Probes $\{q'_j\}_{j=1}^J$}\\{\scriptsize Frozen Executive $\mathcal{M}_\theta$}};
 
-% Online Remember & Verify
-\node[mem, above right=0.55cm and 1.3cm of exec] (memo) {\textbf{Parametric Memory} $\mathcal{M}_\varphi$\\{\scriptsize Small LLM + LoRA Shards ($T_{\text{mem}}$)}};
-\node[rag, below right=0.55cm and 1.3cm of exec] (arag) {\textbf{Agentic RAG Verifier}\\{\scriptsize Conflict Policy + $B_{\text{rag}}$ Loop}};
+% Stage 2 (Remember) & Stage 3 (Verify)
+\node[mem, above right=0.55cm and 1.15cm of s1] (memo) {\textbf{Stage 2: Parametric Memory} $\mathcal{M}_\varphi$\\{\scriptsize Base $\varphi_0 + \sum_{k \in \mathcal{A}} \Delta\varphi_k$ (Watermark $T_{\text{mem}}$)}\\{\scriptsize Surfaces Entity Chain $\mathcal{E}^\star$ \& Draft $\hat{y}_{\text{mem}}$}};
+\node[rag, below right=0.55cm and 1.15cm of s1] (verify) {\textbf{Stage 3: Memory-Guided Verify}\\{\scriptsize Steered Query $\tilde{q} = \text{concat}(\mathcal{E}^\star, q)$}\\{\scriptsize Bounded Budget $B_{\text{rag}} \le 3$ Hops}};
 
-% Stores
-\node[store, right=1.3cm of arag, yshift=0.75cm] (hot) {\textbf{Hot-Delta} $\mathcal{I}_{\text{hot}}$\\{\scriptsize Edits + Tombstones}};
-\node[store, right=1.3cm of arag, yshift=-0.75cm] (base) {\textbf{Base Index} $\mathcal{I}_{\text{base}}$\\{\scriptsize Verbatim Chunks}};
+% Dual Non-Parametric Stores
+\node[store, right=1.15cm of verify, yshift=0.78cm] (hot) {\textbf{Hot-Delta} $\mathcal{I}_{\text{hot}}$\\{\scriptsize Post-$T_{\text{mem}}$ Edits}\\{\scriptsize + Tombstones $\mathcal{K}_{\text{del}}$}};
+\node[store, right=1.15cm of verify, yshift=-0.78cm] (base) {\textbf{Base Index} $\mathcal{I}_{\text{base}}$\\{\scriptsize Hybrid BM25+Dense}\\{\scriptsize Verbatim Passages}};
 
-% Offline Sleep Phase
-\node[sleep, right=1.3cm of memo] (sleep) {\textbf{Sleep Consolidation}\\{\scriptsize 5-Step Reflections $\to$ LoRA Shard}\\{\scriptsize Retire Deleted Shards}};
+% Sleep Phase
+\node[sleep, right=1.15cm of memo] (sleep) {\textbf{Asynchronous Sleep Phase}\\{\scriptsize 2-Hop Entity Closure $\mathcal{N}_2(\Delta)$}\\{\scriptsize Re-Train Affected Shards Only}\\{\scriptsize Retire Tombstoned $\Delta\varphi_k$ ($0\%$ Leak)}};
 
-% Final Answer
-\node[box, fill=green!10, draw=green!60!black, below=1.0cm of exec, minimum width=3.4cm] (ans) {\textbf{Verified Answer} $\hat{a}$\\{\scriptsize Grounded + Inline Citations}};
+% Stage 4 Adjudicator & Output
+\node[pol, right=1.1cm of hot, yshift=-0.78cm] (adj) {\textbf{Stage 4: Adjudicator} $\Pi$\\{\scriptsize 1. Tombstone $\to$ \texttt{ABSTAIN}}\\{\scriptsize 2. $\mathcal{I}_{\text{hot}}$ Override ($t > T_{\text{mem}}$)}\\{\scriptsize 3. $\mathcal{I}_{\text{base}}$ Verify + Cite}};
+\node[box, fill=green!10, draw=green!60!black, below=0.75cm of adj, minimum width=3.5cm] (out) {\textbf{Grounded Output} $(\hat{a}, \mathcal{C})$\\{\scriptsize Verbatim Citations $\mathcal{C} \subseteq \mathcal{R}$}};
 
-% Arrows
-\draw[arrow] (user) -- (exec);
-\draw[arrow] (exec.north east) to[bend left=14] node[above left, font=\scriptsize] {1--2. \emph{Remember}} (memo.west);
-\draw[arrow] (memo.south west) to[bend left=10] node[below right, font=\scriptsize, xshift=-2pt] {$\mathcal{E}^\star$, Draft} (exec.east);
-\draw[arrow] (exec.south east) to[bend right=12] node[below left, font=\scriptsize] {3. \emph{Verify} ($\mathcal{E}^\star$)} (arag.west);
-\draw[arrow] (arag.north west) to[bend right=10] node[above right, font=\scriptsize, xshift=-4pt] {Evidence} (exec.east);
-\draw[arrow] (arag.east) -- (hot.west);
-\draw[arrow] (arag.east) -- (base.west);
-\draw[darrow] (hot.north) -- node[right, font=\scriptsize] {Periodic Batch} (sleep.south);
-\draw[darrow] (sleep.west) -- node[above, font=\scriptsize] {Merge / Retire} (memo.east);
-\draw[arrow] (exec.south) -- node[right, font=\scriptsize] {4. Trust Policy} (ans.north);
+% Connections
+\draw[arrow] (query) -- (s1);
+\draw[arrow] (s1.north east) to[bend left=12] node[above left, font=\scriptsize] {\emph{Remember}} (memo.west);
+\draw[arrow] (memo.south) -- node[right, font=\scriptsize] {$\mathcal{E}^\star, \hat{y}_{\text{mem}}$} (verify.north);
+\draw[arrow] (s1.south east) to[bend right=12] node[below left, font=\scriptsize] {$q$} (verify.west);
+\draw[arrow] (verify.east) -- (hot.west);
+\draw[arrow] (verify.east) -- (base.west);
+\draw[arrow] (hot.east) -- (adj.north west);
+\draw[arrow] (base.east) -- (adj.south west);
+\draw[arrow] (adj.south) -- (out.north);
+\draw[darrow] (hot.north) -- node[right, font=\scriptsize] {Wake$\to$Sleep Flush} (sleep.south);
+\draw[darrow] (sleep.west) -- node[above, font=\scriptsize] {Swap $\Delta\varphi_k$, $T_{\text{mem}} \leftarrow t$} (memo.east);
 \end{tikzpicture}%
 }
-\caption{\textbf{VeriMeMo Architecture (\emph{Remember, Then Verify}).} During online inference, the frozen Executive LLM $\mathcal{M}_\theta$ queries the parametric Memory Model $\mathcal{M}_\varphi$ to surface cross-document entities $\mathcal{E}^\star$ (\emph{Remember}), then verifies claims against the real-time Hot-Delta Store $\mathcal{I}_{\text{hot}}$ (edits and tombstones) and verbatim Base Index $\mathcal{I}_{\text{base}}$ (\emph{Verify}). Offline, the Sleep Phase consolidates deltas into modular time-window LoRA shards and retires shards containing deleted documents.}
+\caption{\textbf{Overview of \textsc{VeriMeMo} (\emph{Remember, Then Verify}).} \textbf{Wake Phase (solid arrows):} Given a multi-hop query $q$, Stage~1 decomposes $q$ into clue probes; Stage~2 (\emph{Remember}) queries modular parametric LoRA shards $\mathcal{M}_\varphi$ to surface intermediate bridge entities $\mathcal{E}^\star$ and hypothesis $\hat{y}_{\text{mem}}$ without distractor interference; Stage~3 (\emph{Verify}) executes memory-steered retrieval against the real-time Hot-Delta Store $\mathcal{I}_{\text{hot}}$ (holding post-watermark edits and entity-keyed tombstones $\mathcal{K}_{\text{del}}$) and Base Index $\mathcal{I}_{\text{base}}$; Stage~4 applies the deterministic 6-case Conflict Adjudicator $\Pi$ to emit strictly retrieved citations or abstain on deleted facts. \textbf{Sleep Phase (dashed arrows):} Periodically computes the 2-hop entity closure of $\mathcal{I}_{\text{hot}}$ mutations, re-synthesizes MeMo 5-step reflections only for affected modular shards, and retires tombstoned shards with zero residual weight leakage.}
 \label{fig:architecture}
 \end{figure*}
