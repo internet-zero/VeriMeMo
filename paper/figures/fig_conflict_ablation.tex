@@ -1,0 +1,61 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    bar width=11pt,
+    width=\linewidth,
+    height=5.1cm,
+    xmin=0, xmax=52,
+    xlabel={Share of \textsc{DynaHop-220} Queries (\%)},
+    symbolic y coords={Base Override,Tombstone Abstain,Hot-Delta Override,Verified Agreement},
+    ytick=data,
+    y tick label style={font=\footnotesize\sffamily},
+    xmajorgrids=true,
+    grid style={dashed, gray!28},
+    nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},
+    nodes near coords align={horizontal},
+    every node near coord/.append style={font=\scriptsize},
+    enlarge y limits=0.22,
+    title={\small (a) Stage-4 Conflict Adjudication Regimes},
+]
+\addplot[fill=teal!60, draw=teal!85!black] coordinates {
+    (5.9,Base Override)
+    (18.2,Tombstone Abstain)
+    (37.7,Hot-Delta Override)
+    (38.2,Verified Agreement)
+};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    bar width=10pt,
+    width=\linewidth,
+    height=5.1cm,
+    xmin=0, xmax=112,
+    xlabel={Overall Accuracy (\%)},
+    symbolic y coords={w/o Memory,w/o Step-5,w/o Hot-Delta,w/o Tombstone,Full VeriMeMo},
+    ytick=data,
+    y tick label style={font=\footnotesize\sffamily},
+    xmajorgrids=true,
+    grid style={dashed, gray!28},
+    nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},
+    nodes near coords align={horizontal},
+    every node near coord/.append style={font=\scriptsize},
+    enlarge y limits=0.18,
+    title={\small (b) Component Ablation Impact},
+]
+\addplot[fill=purple!65, draw=purple!85!black] coordinates {(23.2,w/o Memory) (45.5,w/o Step-5) (75.8,w/o Hot-Delta) (77.0,w/o Tombstone) (94.8,Full VeriMeMo)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Adjudication Regime Distribution and Component Ablations.} (a) Across all $220$ queries, $38.2\%$ resolve via verified parametric--corpus agreement, $37.7\%$ trigger $\mathcal{I}_{\text{hot}}$ fresh overrides/additions, $18.2\%$ trigger deterministic tombstone abstention, and $5.9\%$ recover from parametric confabulation via $\mathcal{I}_{\text{base}}$ override. (b) Removing $\mathcal{M}_\varphi$ ($-71.6\text{ pp}$), Step-5 cross-document reflections ($-49.3\text{ pp}$), $\mathcal{I}_{\text{hot}}$ ($-19.0\text{ pp}$), or tombstones ($-17.8\text{ pp}$) each causes severe capability loss.}
+\label{fig:conflict-ablation}
+\end{figure*}

@@ -1,0 +1,1618 @@
+{
+  "dynahop220": {
+    "benchmark": "DynaHop-220",
+    "num_questions": 220,
+    "num_t0_documents": 660,
+    "num_mutations": 204,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "systems": [
+      {
+        "system": "BM25-RAG",
+        "overall_acc": {
+          "mean": 0.1364,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.0111,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 0.125,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.04,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.55,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.1091,
+          "std": 0.0
+        },
+        "hop2_acc": {
+          "mean": 0.0143,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 0.23,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.12,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 128.0909,
+          "std": 0.0
+        },
+        "avg_hops": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "avg_f1": {
+          "mean": 0.2886,
+          "std": 0.0
+        }
+      },
+      {
+        "system": "Hybrid-RAG",
+        "overall_acc": {
+          "mean": 0.1318,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.0333,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 0.05,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.02,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.575,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.1045,
+          "std": 0.0
+        },
+        "hop2_acc": {
+          "mean": 0.0286,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 0.2,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.14,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 128.4136,
+          "std": 0.0
+        },
+        "avg_hops": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "avg_f1": {
+          "mean": 0.2614,
+          "std": 0.0
+        }
+      },
+      {
+        "system": "HippoRAG2",
+        "overall_acc": {
+          "mean": 0.7,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.6333,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 0.95,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.6,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.725,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.6909,
+          "std": 0.0
+        },
+        "hop2_acc": {
+          "mean": 0.7429,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 0.89,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.26,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 151.5273,
+          "std": 0.0
+        },
+        "avg_hops": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "avg_f1": {
+          "mean": 0.7318,
+          "std": 0.0
+        }
+      },
+      {
+        "system": "Agentic-RAG",
+        "overall_acc": {
+          "mean": 0.6955,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.6889,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 0.825,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.56,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.75,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.6773,
+          "std": 0.0
+        },
+        "hop2_acc": {
+          "mean": 0.7857,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 0.85,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.26,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 369.2591,
+          "std": 0.0
+        },
+        "avg_hops": {
+          "mean": 2.7091,
+          "std": 0.0
+        },
+        "avg_f1": {
+          "mean": 0.725,
+          "std": 0.0
+        }
+      },
+      {
+        "system": "Agentic-RAG+HyDE",
+        "overall_acc": {
+          "mean": 0.5955,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.7222,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 0.6,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.64,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.25,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.55,
+          "std": 0.0
+        },
+        "hop2_acc": {
+          "mean": 0.7857,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 0.71,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.1,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 440.9182,
+          "std": 0.0
+        },
+        "avg_hops": {
+          "mean": 2.7636,
+          "std": 0.0
+        },
+        "avg_f1": {
+          "mean": 0.6807,
+          "std": 0.0
+        }
+      },
+      {
+        "system": "Pure-MeMo",
+        "overall_acc": {
+          "mean": 0.3636,
+          "std": 0.0091
+        },
+        "static_acc": {
+          "mean": 0.8444,
+          "std": 0.0223
+        },
+        "added_acc": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.0333,
+          "std": 0.0231
+        },
+        "deletion_compliance": {
+          "mean": 0.0583,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.0106,
+          "std": 0.0053
+        },
+        "hop2_acc": {
+          "mean": 0.3286,
+          "std": 0.0378
+        },
+        "hop3_acc": {
+          "mean": 0.3433,
+          "std": 0.0231
+        },
+        "hop4_acc": {
+          "mean": 0.4533,
+          "std": 0.0115
+        },
+        "avg_tokens": {
+          "mean": 73.6333,
+          "std": 0.423
+        },
+        "avg_hops": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_f1": {
+          "mean": 0.4962,
+          "std": 0.004
+        }
+      },
+      {
+        "system": "VeriMeMo (No Tomb.)",
+        "overall_acc": {
+          "mean": 0.7697,
+          "std": 0.0026
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.7697,
+          "std": 0.0026
+        },
+        "hop2_acc": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 0.82,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.5467,
+          "std": 0.0115
+        },
+        "avg_tokens": {
+          "mean": 401.8091,
+          "std": 1.1703
+        },
+        "avg_hops": {
+          "mean": 1.4864,
+          "std": 0.0046
+        },
+        "avg_f1": {
+          "mean": 0.794,
+          "std": 0.0013
+        }
+      },
+      {
+        "system": "VeriMeMo",
+        "overall_acc": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "hop2_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "hop3_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "hop4_acc": {
+          "mean": 0.7733,
+          "std": 0.0306
+        },
+        "avg_tokens": {
+          "mean": 361.7015,
+          "std": 1.6079
+        },
+        "avg_hops": {
+          "mean": 1.3076,
+          "std": 0.0069
+        },
+        "avg_f1": {
+          "mean": 0.9727,
+          "std": 0.006
+        }
+      }
+    ],
+    "ablations": [
+      {
+        "variant": "Full VeriMeMo",
+        "overall_acc": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "avg_tokens": {
+          "mean": 361.7015,
+          "std": 1.6079
+        }
+      },
+      {
+        "variant": "w/o Tombstones",
+        "overall_acc": {
+          "mean": 0.7697,
+          "std": 0.0026
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.7697,
+          "std": 0.0026
+        },
+        "avg_tokens": {
+          "mean": 401.8091,
+          "std": 1.1703
+        }
+      },
+      {
+        "variant": "w/o Hot-Delta Store",
+        "overall_acc": {
+          "mean": 0.7575,
+          "std": 0.0053
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 0.5,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.62,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.675,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.7575,
+          "std": 0.0053
+        },
+        "avg_tokens": {
+          "mean": 263.9394,
+          "std": 0.2713
+        }
+      },
+      {
+        "variant": "w/o Strict Verification",
+        "overall_acc": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "avg_tokens": {
+          "mean": 361.7015,
+          "std": 1.6079
+        }
+      },
+      {
+        "variant": "w/o Step-5 CrossDoc",
+        "overall_acc": {
+          "mean": 0.4545,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.2778,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.5,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.25,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.4409,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 500.3833,
+          "std": 1.0672
+        }
+      },
+      {
+        "variant": "w/o Memory Model",
+        "overall_acc": {
+          "mean": 0.2318,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.0111,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.18,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.025,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.2136,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 426.4545,
+          "std": 0.0
+        }
+      }
+    ],
+    "budget_sweep": [
+      {
+        "max_rag_budget": 0,
+        "overall_acc": {
+          "mean": 0.1818,
+          "std": 0.0
+        },
+        "static_acc": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "added_acc": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "citation_faithfulness": {
+          "mean": 0.1818,
+          "std": 0.0
+        },
+        "avg_tokens": {
+          "mean": 79.2439,
+          "std": 0.2784
+        },
+        "avg_hops": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      {
+        "max_rag_budget": 1,
+        "overall_acc": {
+          "mean": 0.7636,
+          "std": 0.0091
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 0.1,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.72,
+          "std": 0.0
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.7455,
+          "std": 0.0091
+        },
+        "avg_tokens": {
+          "mean": 297.35,
+          "std": 0.2649
+        },
+        "avg_hops": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "max_rag_budget": 2,
+        "overall_acc": {
+          "mean": 0.8576,
+          "std": 0.0069
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 0.5,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.8576,
+          "std": 0.0069
+        },
+        "avg_tokens": {
+          "mean": 339.9803,
+          "std": 1.2775
+        },
+        "avg_hops": {
+          "mean": 1.2106,
+          "std": 0.0053
+        }
+      },
+      {
+        "max_rag_budget": 3,
+        "overall_acc": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "avg_tokens": {
+          "mean": 361.7015,
+          "std": 1.6079
+        },
+        "avg_hops": {
+          "mean": 1.3076,
+          "std": 0.0069
+        }
+      },
+      {
+        "max_rag_budget": 4,
+        "overall_acc": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "static_acc": {
+          "mean": 0.9852,
+          "std": 0.0128
+        },
+        "added_acc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "edit_freshness": {
+          "mean": 0.8133,
+          "std": 0.0115
+        },
+        "deletion_compliance": {
+          "mean": 0.9833,
+          "std": 0.0289
+        },
+        "citation_faithfulness": {
+          "mean": 0.9485,
+          "std": 0.0069
+        },
+        "avg_tokens": {
+          "mean": 361.7015,
+          "std": 1.6079
+        },
+        "avg_hops": {
+          "mean": 1.3076,
+          "std": 0.0069
+        }
+      }
+    ],
+    "error_analysis": {
+      "total_questions": 220,
+      "total_errors": 11,
+      "error_rate": 0.05,
+      "failure_breakdown": {
+        "parametric_confabulation_4hop": 2,
+        "intermediate_bridge_reroute": 9
+      },
+      "conflict_distribution": {
+        "agreement": 84,
+        "hallucinated_memory": 13,
+        "stale_memory": 83,
+        "deleted_fact": 40
+      },
+      "sample_errors": [
+        {
+          "question_id": "dh-131",
+          "split": "static",
+          "hops": 4,
+          "question": "What is the configured telemetry retention window of the dedicated cluster pool hosting the inferencetier routed by the encoder designed by Tomasz Morales's division?",
+          "gold_answer": "35 days",
+          "predicted_answer": "124 days",
+          "conflict_case": "stale_memory",
+          "failure_mode": "parametric_confabulation_4hop"
+        },
+        {
+          "question_id": "dh-151",
+          "split": "static",
+          "hops": 4,
+          "question": "What is the configured tail-sampling rate of the dedicated cluster pool hosting the tracepipeline routed by the collector designed by Mateo Weber's division?",
+          "gold_answer": "2 percent",
+          "predicted_answer": "10 percent",
+          "conflict_case": "stale_memory",
+          "failure_mode": "parametric_confabulation_4hop"
+        },
+        {
+          "question_id": "dh-156",
+          "split": "edited",
+          "hops": 4,
+          "question": "What is the configured max partition concurrency of the dedicated cluster pool hosting the storagetier routed by the engine designed by Ben Vance's division?",
+          "gold_answer": "14 shards",
+          "predicted_answer": "6 shards",
+          "conflict_case": "agreement",
+          "failure_mode": "intermediate_bridge_reroute"
+        },
+        {
+          "question_id": "dh-157",
+          "split": "edited",
+          "hops": 4,
+          "question": "What is the configured key rotation interval of the dedicated cluster pool hosting the keyvault routed by the tokenproxy designed by Tessa Mehta's division?",
+          "gold_answer": "64 days",
+          "predicted_answer": "30 days",
+          "conflict_case": "agreement",
+          "failure_mode": "intermediate_bridge_reroute"
+        },
+        {
+          "question_id": "dh-158",
+          "split": "edited",
+          "hops": 4,
+          "question": "What is the configured maximum payload size of the dedicated cluster pool hosting the searchtier routed by the indexer designed by Kiran Kim's division?",
+          "gold_answer": "30 MB",
+          "predicted_answer": "12 MB",
+          "conflict_case": "agreement",
+          "failure_mode": "intermediate_bridge_reroute"
+        },
+        {
+          "question_id": "dh-161",
+          "split": "edited",
+          "hops": 4,
+          "question": "What is the configured API rate limit of the dedicated cluster pool hosting the gateway routed by the ledger designed by Felix Farooq's division?",
+          "gold_answer": "4,100 req/min",
+          "predicted_answer": "1,800 req/min",
+          "conflict_case": "agreement",
+          "failure_mode": "intermediate_bridge_reroute"
+        },
+        {
+          "question_id": "dh-162",
+          "split": "edited",
+          "hops": 4,
+          "question": "What is the configured regional failover RTO of the dedicated cluster pool hosting the mesh routed by the broker designed by Diya Rao's division?",
+          "gold_answer": "20 seconds",
+          "predicted_answer": "40 seconds",
+          "conflict_case": "agreement",
+          "failure_mode": "intermediate_bridge_reroute"
+        },
+        {
+          "question_id": "dh-163",
+          "split": "edited",
+          "hops": 4,
+          "question": "What is the configured telemetry retention window of the dedicated cluster pool hosting the inferencetier routed by the encoder designed by Leo Chen's division?",
+          "gold_answer": "46 days",
+          "predicted_answer": "21 days",
+          "conflict_case": "hallucinated_memory",
+          "failure_mode": "intermediate_bridge_reroute"
+        }
+      ]
+    }
+  },
+  "continual_stream": {
+    "cycle0": {
+      "Static-MeMo": {
+        "overall_acc": 0.9375,
+        "static_acc": 0.9375,
+        "added_acc": 0.0,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 149
+      },
+      "MeMo+TaskArith": {
+        "overall_acc": 0.9792,
+        "static_acc": 0.9792,
+        "added_acc": 0.0,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 149
+      },
+      "MeMo+DARE": {
+        "overall_acc": 0.9583,
+        "static_acc": 0.9583,
+        "added_acc": 0.0,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 149
+      },
+      "MeMo+TIES": {
+        "overall_acc": 0.9583,
+        "static_acc": 0.9583,
+        "added_acc": 0.0,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 149
+      },
+      "VeriMeMo": {
+        "overall_acc": 1.0,
+        "static_acc": 1.0,
+        "added_acc": 0.0,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 149
+      },
+      "Full-Retrain": {
+        "overall_acc": 0.9375,
+        "static_acc": 0.9375,
+        "added_acc": 0.0,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 149
+      }
+    },
+    "cycles": [
+      {
+        "cycle": 1,
+        "systems": {
+          "Static-MeMo": {
+            "overall_acc": 0.86,
+            "static_acc": 0.9556,
+            "added_acc": 0.0,
+            "edit_freshness": 0.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.5,
+            "weight_leakage_rate": 0.5,
+            "cumulative_sft_docs": 149
+          },
+          "MeMo+TaskArith": {
+            "overall_acc": 0.94,
+            "static_acc": 0.9778,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.5,
+            "weight_leakage_rate": 0.5,
+            "cumulative_sft_docs": 157
+          },
+          "MeMo+DARE": {
+            "overall_acc": 0.94,
+            "static_acc": 0.9556,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 0.5,
+            "weight_leakage": 0.5,
+            "weight_leakage_rate": 0.5,
+            "cumulative_sft_docs": 157
+          },
+          "MeMo+TIES": {
+            "overall_acc": 0.96,
+            "static_acc": 0.9778,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 0.5,
+            "weight_leakage": 0.5,
+            "weight_leakage_rate": 0.5,
+            "cumulative_sft_docs": 157
+          },
+          "VeriMeMo": {
+            "overall_acc": 1.0,
+            "static_acc": 1.0,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 1.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 193
+          },
+          "Full-Retrain": {
+            "overall_acc": 0.92,
+            "static_acc": 0.9556,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 301
+          }
+        }
+      },
+      {
+        "cycle": 2,
+        "systems": {
+          "Static-MeMo": {
+            "overall_acc": 0.75,
+            "static_acc": 0.9512,
+            "added_acc": 0.0,
+            "edit_freshness": 0.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.75,
+            "weight_leakage_rate": 0.75,
+            "cumulative_sft_docs": 149
+          },
+          "MeMo+TaskArith": {
+            "overall_acc": 0.9038,
+            "static_acc": 0.9756,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.75,
+            "weight_leakage_rate": 0.75,
+            "cumulative_sft_docs": 169
+          },
+          "MeMo+DARE": {
+            "overall_acc": 0.8654,
+            "static_acc": 0.9512,
+            "added_acc": 1.0,
+            "edit_freshness": 0.6667,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.75,
+            "weight_leakage_rate": 0.75,
+            "cumulative_sft_docs": 169
+          },
+          "MeMo+TIES": {
+            "overall_acc": 0.9038,
+            "static_acc": 0.9756,
+            "added_acc": 1.0,
+            "edit_freshness": 0.6667,
+            "deletion_compliance": 0.25,
+            "weight_leakage": 0.75,
+            "weight_leakage_rate": 0.75,
+            "cumulative_sft_docs": 169
+          },
+          "VeriMeMo": {
+            "overall_acc": 1.0,
+            "static_acc": 1.0,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 1.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 233
+          },
+          "Full-Retrain": {
+            "overall_acc": 0.8846,
+            "static_acc": 0.9512,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 457
+          }
+        }
+      },
+      {
+        "cycle": 3,
+        "systems": {
+          "Static-MeMo": {
+            "overall_acc": 0.6481,
+            "static_acc": 0.9459,
+            "added_acc": 0.0,
+            "edit_freshness": 0.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.8333,
+            "weight_leakage_rate": 0.8333,
+            "cumulative_sft_docs": 149
+          },
+          "MeMo+TaskArith": {
+            "overall_acc": 0.8333,
+            "static_acc": 0.973,
+            "added_acc": 0.8333,
+            "edit_freshness": 0.8,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.8333,
+            "weight_leakage_rate": 0.8333,
+            "cumulative_sft_docs": 183
+          },
+          "MeMo+DARE": {
+            "overall_acc": 0.8148,
+            "static_acc": 0.973,
+            "added_acc": 0.8333,
+            "edit_freshness": 0.6,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.8333,
+            "weight_leakage_rate": 0.8333,
+            "cumulative_sft_docs": 183
+          },
+          "MeMo+TIES": {
+            "overall_acc": 0.8333,
+            "static_acc": 0.973,
+            "added_acc": 0.8333,
+            "edit_freshness": 0.6,
+            "deletion_compliance": 0.1667,
+            "weight_leakage": 0.8333,
+            "weight_leakage_rate": 0.8333,
+            "cumulative_sft_docs": 183
+          },
+          "VeriMeMo": {
+            "overall_acc": 1.0,
+            "static_acc": 1.0,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 1.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 301
+          },
+          "Full-Retrain": {
+            "overall_acc": 0.8333,
+            "static_acc": 0.9459,
+            "added_acc": 1.0,
+            "edit_freshness": 0.8,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 617
+          }
+        }
+      },
+      {
+        "cycle": 4,
+        "systems": {
+          "Static-MeMo": {
+            "overall_acc": 0.5536,
+            "static_acc": 0.9394,
+            "added_acc": 0.0,
+            "edit_freshness": 0.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.875,
+            "weight_leakage_rate": 0.875,
+            "cumulative_sft_docs": 149
+          },
+          "MeMo+TaskArith": {
+            "overall_acc": 0.8036,
+            "static_acc": 0.9697,
+            "added_acc": 0.875,
+            "edit_freshness": 0.8571,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.875,
+            "weight_leakage_rate": 0.875,
+            "cumulative_sft_docs": 195
+          },
+          "MeMo+DARE": {
+            "overall_acc": 0.8036,
+            "static_acc": 0.9697,
+            "added_acc": 0.875,
+            "edit_freshness": 0.7143,
+            "deletion_compliance": 0.125,
+            "weight_leakage": 0.875,
+            "weight_leakage_rate": 0.875,
+            "cumulative_sft_docs": 195
+          },
+          "MeMo+TIES": {
+            "overall_acc": 0.7679,
+            "static_acc": 0.9697,
+            "added_acc": 0.75,
+            "edit_freshness": 0.5714,
+            "deletion_compliance": 0.125,
+            "weight_leakage": 0.875,
+            "weight_leakage_rate": 0.875,
+            "cumulative_sft_docs": 195
+          },
+          "VeriMeMo": {
+            "overall_acc": 1.0,
+            "static_acc": 1.0,
+            "added_acc": 1.0,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 1.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 389
+          },
+          "Full-Retrain": {
+            "overall_acc": 0.8036,
+            "static_acc": 0.9394,
+            "added_acc": 1.0,
+            "edit_freshness": 0.8571,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 781
+          }
+        }
+      },
+      {
+        "cycle": 5,
+        "systems": {
+          "Static-MeMo": {
+            "overall_acc": 0.4655,
+            "static_acc": 0.931,
+            "added_acc": 0.0,
+            "edit_freshness": 0.0,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.9,
+            "weight_leakage_rate": 0.9,
+            "cumulative_sft_docs": 149
+          },
+          "MeMo+TaskArith": {
+            "overall_acc": 0.7241,
+            "static_acc": 0.9655,
+            "added_acc": 0.8,
+            "edit_freshness": 0.6667,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.9,
+            "weight_leakage_rate": 0.9,
+            "cumulative_sft_docs": 207
+          },
+          "MeMo+DARE": {
+            "overall_acc": 0.7414,
+            "static_acc": 0.9655,
+            "added_acc": 0.8,
+            "edit_freshness": 0.6667,
+            "deletion_compliance": 0.1,
+            "weight_leakage": 0.9,
+            "weight_leakage_rate": 0.9,
+            "cumulative_sft_docs": 207
+          },
+          "MeMo+TIES": {
+            "overall_acc": 0.7069,
+            "static_acc": 0.9655,
+            "added_acc": 0.8,
+            "edit_freshness": 0.4444,
+            "deletion_compliance": 0.1,
+            "weight_leakage": 0.9,
+            "weight_leakage_rate": 0.9,
+            "cumulative_sft_docs": 207
+          },
+          "VeriMeMo": {
+            "overall_acc": 0.9828,
+            "static_acc": 1.0,
+            "added_acc": 0.9,
+            "edit_freshness": 1.0,
+            "deletion_compliance": 1.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 429
+          },
+          "Full-Retrain": {
+            "overall_acc": 0.7586,
+            "static_acc": 0.931,
+            "added_acc": 0.9,
+            "edit_freshness": 0.8889,
+            "deletion_compliance": 0.0,
+            "weight_leakage": 0.0,
+            "weight_leakage_rate": 0.0,
+            "cumulative_sft_docs": 949
+          }
+        }
+      }
+    ],
+    "cycle5_summary": {
+      "Static-MeMo": {
+        "overall_acc": 0.4655,
+        "static_acc": 0.931,
+        "added_acc": 0.0,
+        "edit_freshness": 0.0,
+        "deletion_compliance": 0.0,
+        "weight_leakage": 0.9,
+        "weight_leakage_rate": 0.9,
+        "cumulative_sft_docs": 149
+      },
+      "MeMo+TaskArith": {
+        "overall_acc": 0.7241,
+        "static_acc": 0.9655,
+        "added_acc": 0.8,
+        "edit_freshness": 0.6667,
+        "deletion_compliance": 0.0,
+        "weight_leakage": 0.9,
+        "weight_leakage_rate": 0.9,
+        "cumulative_sft_docs": 207
+      },
+      "MeMo+DARE": {
+        "overall_acc": 0.7414,
+        "static_acc": 0.9655,
+        "added_acc": 0.8,
+        "edit_freshness": 0.6667,
+        "deletion_compliance": 0.1,
+        "weight_leakage": 0.9,
+        "weight_leakage_rate": 0.9,
+        "cumulative_sft_docs": 207
+      },
+      "MeMo+TIES": {
+        "overall_acc": 0.7069,
+        "static_acc": 0.9655,
+        "added_acc": 0.8,
+        "edit_freshness": 0.4444,
+        "deletion_compliance": 0.1,
+        "weight_leakage": 0.9,
+        "weight_leakage_rate": 0.9,
+        "cumulative_sft_docs": 207
+      },
+      "VeriMeMo": {
+        "overall_acc": 0.9828,
+        "static_acc": 1.0,
+        "added_acc": 0.9,
+        "edit_freshness": 1.0,
+        "deletion_compliance": 1.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 429
+      },
+      "Full-Retrain": {
+        "overall_acc": 0.7586,
+        "static_acc": 0.931,
+        "added_acc": 0.9,
+        "edit_freshness": 0.8889,
+        "deletion_compliance": 0.0,
+        "weight_leakage": 0.0,
+        "weight_leakage_rate": 0.0,
+        "cumulative_sft_docs": 949
+      }
+    }
+  },
+  "stress_sweeps": {
+    "noise_sweep": {
+      "BM25-RAG": [
+        [
+          0,
+          0.1182
+        ],
+        [
+          1,
+          0.1182
+        ],
+        [
+          2,
+          0.1364
+        ],
+        [
+          4,
+          0.1455
+        ],
+        [
+          6,
+          0.1455
+        ]
+      ],
+      "HippoRAG2": [
+        [
+          0,
+          0.6955
+        ],
+        [
+          1,
+          0.6955
+        ],
+        [
+          2,
+          0.7
+        ],
+        [
+          4,
+          0.7273
+        ],
+        [
+          6,
+          0.7045
+        ]
+      ],
+      "Agentic-RAG": [
+        [
+          0,
+          0.6864
+        ],
+        [
+          1,
+          0.6864
+        ],
+        [
+          2,
+          0.6955
+        ],
+        [
+          4,
+          0.6591
+        ],
+        [
+          6,
+          0.6545
+        ]
+      ],
+      "Pure-MeMo": [
+        [
+          0,
+          0.3727
+        ],
+        [
+          1,
+          0.3727
+        ],
+        [
+          2,
+          0.3727
+        ],
+        [
+          4,
+          0.3727
+        ],
+        [
+          6,
+          0.3727
+        ]
+      ],
+      "VeriMeMo": [
+        [
+          0,
+          0.95
+        ],
+        [
+          1,
+          0.95
+        ],
+        [
+          2,
+          0.95
+        ],
+        [
+          4,
+          0.95
+        ],
+        [
+          6,
+          0.9409
+        ]
+      ]
+    },
+    "hallucination_sweep": {
+      "Pure-MeMo": [
+        [
+          0,
+          0.8444
+        ],
+        [
+          15,
+          0.7111
+        ],
+        [
+          30,
+          0.5778
+        ],
+        [
+          50,
+          0.4222
+        ]
+      ],
+      "VeriMeMo-Permissive": [
+        [
+          0,
+          0.9778
+        ],
+        [
+          15,
+          0.9778
+        ],
+        [
+          30,
+          0.9778
+        ],
+        [
+          50,
+          0.9778
+        ]
+      ],
+      "VeriMeMo": [
+        [
+          0,
+          0.9778
+        ],
+        [
+          15,
+          0.9778
+        ],
+        [
+          30,
+          0.9778
+        ],
+        [
+          50,
+          0.9778
+        ]
+      ]
+    }
+  },
+  "live_qwen27b": {
+    "benchmark": "DynaHop-36-Live",
+    "executive_llm": "qwen3.8:27b",
+    "num_questions": 36,
+    "total_wall_clock_sec": 347.07,
+    "systems": [
+      {
+        "system_name": "BM25-RAG",
+        "overall_acc": 0.3056,
+        "static_acc": 0.3333,
+        "added_acc": 0.0,
+        "edit_freshness": 0.0,
+        "deletion_compliance": 1.0,
+        "citation_faithfulness": 0.3056,
+        "avg_hops": 1.0,
+        "avg_tokens": 462.7778,
+        "avg_f1": 0.3056,
+        "hop2_acc": 0.4667,
+        "hop3_acc": 0.1667,
+        "hop4_acc": 0.2222,
+        "wall_clock_sec": 44.7,
+        "avg_latency_ms": 1241.7
+      },
+      {
+        "system_name": "HippoRAG2",
+        "overall_acc": 0.7778,
+        "static_acc": 0.6667,
+        "added_acc": 1.0,
+        "edit_freshness": 0.6,
+        "deletion_compliance": 1.0,
+        "citation_faithfulness": 0.7778,
+        "avg_hops": 1.0,
+        "avg_tokens": 544.6667,
+        "avg_f1": 0.7778,
+        "hop2_acc": 1.0,
+        "hop3_acc": 0.9167,
+        "hop4_acc": 0.2222,
+        "wall_clock_sec": 57.59,
+        "avg_latency_ms": 1599.7
+      },
+      {
+        "system_name": "Agentic-RAG",
+        "overall_acc": 0.7778,
+        "static_acc": 0.5833,
+        "added_acc": 0.8571,
+        "edit_freshness": 0.8,
+        "deletion_compliance": 1.0,
+        "citation_faithfulness": 0.75,
+        "avg_hops": 3.0,
+        "avg_tokens": 1327.6389,
+        "avg_f1": 0.7778,
+        "hop2_acc": 1.0,
+        "hop3_acc": 0.8333,
+        "hop4_acc": 0.3333,
+        "wall_clock_sec": 164.36,
+        "avg_latency_ms": 4565.4
+      },
+      {
+        "system_name": "Pure-MeMo",
+        "overall_acc": 0.1944,
+        "static_acc": 0.5,
+        "added_acc": 0.0,
+        "edit_freshness": 0.1,
+        "deletion_compliance": 0.0,
+        "citation_faithfulness": 0.0,
+        "avg_hops": 0.0,
+        "avg_tokens": 145.75,
+        "avg_f1": 0.3611,
+        "hop2_acc": 0.2667,
+        "hop3_acc": 0.0833,
+        "hop4_acc": 0.2222,
+        "wall_clock_sec": 17.9,
+        "avg_latency_ms": 497.3
+      },
+      {
+        "system_name": "VeriMeMo (No Tomb.)",
+        "overall_acc": 0.8889,
+        "static_acc": 0.9167,
+        "added_acc": 1.0,
+        "edit_freshness": 0.7,
+        "deletion_compliance": 1.0,
+        "citation_faithfulness": 0.8889,
+        "avg_hops": 1.5,
+        "avg_tokens": 613.1111,
+        "avg_f1": 0.9444,
+        "hop2_acc": 1.0,
+        "hop3_acc": 1.0,
+        "hop4_acc": 0.5556,
+        "wall_clock_sec": 39.23,
+        "avg_latency_ms": 1089.6
+      },
+      {
+        "system_name": "VeriMeMo",
+        "overall_acc": 0.8889,
+        "static_acc": 0.9167,
+        "added_acc": 1.0,
+        "edit_freshness": 0.7,
+        "deletion_compliance": 1.0,
+        "citation_faithfulness": 0.8889,
+        "avg_hops": 1.3056,
+        "avg_tokens": 527.0556,
+        "avg_f1": 0.9444,
+        "hop2_acc": 1.0,
+        "hop3_acc": 1.0,
+        "hop4_acc": 0.5556,
+        "wall_clock_sec": 23.28,
+        "avg_latency_ms": 646.7
+      }
+    ]
+  }
+}

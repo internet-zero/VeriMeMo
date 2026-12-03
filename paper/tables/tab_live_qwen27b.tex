@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{End-to-End Live Neural Evaluation with \texttt{Qwen3.8-27B}} on hop-stratified \textsc{DynaHop-36-Live} ($12$ static, $10$ edited, $7$ added, $7$ deleted; deterministic greedy decoding $T=0$). Latency and prompt+completion tokens are measured directly from live neural inference.}
+\label{tab:live-qwen27b}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{System (\texttt{Qwen3.8-27B})} & \textbf{Overall (\%)} & \textbf{Static} & \textbf{Added} & \textbf{Edit} & \textbf{Del.} & \textbf{2h / 3h / 4h (\%)} & \textbf{Neural Tokens} & \textbf{Latency (ms/q)} & \textbf{Speedup vs.\ ARAG} \\
+\midrule
+BM25-RAG & 30.6 & 33.3 & 0.0 & 0.0 & 100.0 & 47 / 17 / 22.2 & 463 & 1242 & $3.68\times$ \\
+HippoRAG2 & 77.8 & 66.7 & 100.0 & 60.0 & 100.0 & 100 / 92 / 22.2 & 545 & 1600 & $2.85\times$ \\
+Agentic-RAG & 77.8 & 58.3 & 85.7 & 80.0 & 100.0 & 100 / 83 / 33.3 & 1328 & 4565 & $1.00\times$ \\
+Pure-MeMo & 19.4 & 50.0 & 0.0 & 10.0 & 0.0 & 27 / 8 / 22.2 & 146 & 497 & $9.18\times$ \\
+VeriMeMo (No Tomb.) & 88.9 & 91.7 & 100.0 & 70.0 & 100.0 & 100 / 100 / 55.6 & 613 & 1090 & $4.19\times$ \\
+\midrule
+\textbf{VeriMeMo (Ours)} & \textbf{88.9} & \textbf{91.7} & \textbf{100.0} & \textbf{70.0} & \textbf{100.0} & \textbf{100 / 100 / 55.6} & \textbf{527} & \textbf{647} & \textbf{$7.06\times$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Continual 5-Cycle Sleep--Wake Stream \& Model Merging Comparison (Cycle $t_5$ State).} Additive task-vector merging (\textsc{Task-Arithmetic}, \textsc{DARE}, \textsc{TIES}) suffers destructive interference on edited facts and retains $90.0\%$ weight leakage on deleted entities, whereas \textsc{VeriMeMo}'s modular 2-hop shard consolidation achieves $98.3\%$ accuracy, $0.0\%$ weight leakage, and $54.8\%$ lower SFT cost than \textsc{Full-Retrain}.}
+\label{tab:continual-merging}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Continual Regime} & \textbf{Cycle-5 Acc.\ (\%)} & \textbf{Static (\%)} & \textbf{Added (\%)} & \textbf{Edit Fresh.\ (\%)} & \textbf{Del.\ Comp.\ (\%)} & \textbf{Weight Leak (\%)} $\downarrow$ & \textbf{Cumul.\ SFT Docs} $\downarrow$ \\
+\midrule
+Static-MeMo (Frozen $t_0$) & 46.6 & 93.1 & 0.0 & 0.0 & 0.0 & 90.0 & 149 \\
+MeMo + Task-Arithmetic ($\lambda=0.85$) & 72.4 & 96.5 & 80.0 & 66.7 & 0.0 & 90.0 & 207 \\
+MeMo + DARE-Linear ($p=0.5$) & 74.1 & 96.5 & 80.0 & 66.7 & 10.0 & 90.0 & 207 \\
+MeMo + TIES-Merging ($\rho=0.3$) & 70.7 & 96.5 & 80.0 & 44.4 & 10.0 & 90.0 & 207 \\
+Monolithic Full-Corpus Retrain & 75.9 & 93.1 & 90.0 & 88.9 & 0.0 & 0.0 & 949 \\
+\midrule
+\textbf{VeriMeMo (Modular Shards + $\mathcal{I}_{\text{hot}}$)} & \textbf{98.3} & \textbf{100.0} & \textbf{90.0} & \textbf{100.0} & \textbf{100.0} & \textbf{0.0} & \textbf{429 ($-54.8\%$)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,71 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+    name=ax1,
+    width=6.0cm,
+    height=4.9cm,
+    xlabel={Sleep--Wake Cycle $t_c$},
+    ylabel={Stream Accuracy (\%)},
+    xtick={1,2,3,4,5},
+    ymin=35, ymax=106,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    title={\small (a) Continual Stream Accuracy},
+    legend style={at={(1.68,1.18)}, anchor=south, legend columns=5, font=\footnotesize, draw=none},
+]
+\addplot[color=purple!85!black, mark=*, very thick] coordinates {(1,100.0) (2,100.0) (3,100.0) (4,100.0) (5,98.3)};
+\addplot[color=teal!80!black, mark=square*, thick] coordinates {(1,92.0) (2,88.5) (3,83.3) (4,80.4) (5,75.9)};
+\addplot[color=orange!85!black, mark=triangle*, thick] coordinates {(1,94.0) (2,86.5) (3,81.5) (4,80.4) (5,74.1)};
+\addplot[color=blue!75!black, mark=diamond*, thick, dashed] coordinates {(1,96.0) (2,90.4) (3,83.3) (4,76.8) (5,70.7)};
+\addplot[color=gray!70!black, mark=x, thick, dotted] coordinates {(1,86.0) (2,75.0) (3,64.8) (4,55.4) (5,46.6)};
+\legend{VeriMeMo, Full-Retrain, MeMo+DARE, MeMo+TIES, Static-MeMo}
+\end{axis}
+
+\begin{axis}[
+    name=ax2,
+    at={($(ax1.east)+(1.35cm,0)$)},
+    anchor=west,
+    width=6.0cm,
+    height=4.9cm,
+    xlabel={Sleep--Wake Cycle $t_c$},
+    ylabel={Deleted Weight Leakage (\%)},
+    xtick={1,2,3,4,5},
+    ymin=-4, ymax=104,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    title={\small (b) Post-Sleep Weight Leakage},
+]
+\addplot[color=purple!85!black, mark=*, very thick] coordinates {(1,0.0) (2,0.0) (3,0.0) (4,0.0) (5,0.0)};
+\addplot[color=teal!80!black, mark=square*, thick] coordinates {(1,0.0) (2,0.0) (3,0.0) (4,0.0) (5,0.0)};
+\addplot[color=orange!85!black, mark=triangle*, thick] coordinates {(1,50.0) (2,75.0) (3,83.3) (4,87.5) (5,90.0)};
+\addplot[color=blue!75!black, mark=diamond*, thick, dashed] coordinates {(1,50.0) (2,75.0) (3,83.3) (4,87.5) (5,90.0)};
+\addplot[color=gray!70!black, mark=x, thick, dotted] coordinates {(1,50.0) (2,75.0) (3,83.3) (4,87.5) (5,90.0)};
+\end{axis}
+
+\begin{axis}[
+    name=ax3,
+    at={($(ax2.east)+(1.45cm,0)$)},
+    anchor=west,
+    width=6.0cm,
+    height=4.9cm,
+    xlabel={Sleep--Wake Cycle $t_c$},
+    ylabel={Cumul. SFT Docs Trained},
+    xtick={1,2,3,4,5},
+    ymin=100, ymax=1050,
+    ymajorgrids=true,
+    grid style={dashed, gray!28},
+    title={\small (c) Consolidation SFT Cost},
+]
+\addplot[color=purple!85!black, mark=*, very thick] coordinates {(1,193) (2,233) (3,301) (4,389) (5,429)};
+\addplot[color=teal!80!black, mark=square*, thick] coordinates {(1,301) (2,457) (3,617) (4,781) (5,949)};
+\addplot[color=orange!85!black, mark=triangle*, thick] coordinates {(1,157) (2,169) (3,183) (4,195) (5,207)};
+\addplot[color=blue!75!black, mark=diamond*, thick, dashed] coordinates {(1,157) (2,169) (3,183) (4,195) (5,207)};
+\addplot[color=gray!70!black, mark=x, thick, dotted] coordinates {(1,149) (2,149) (3,149) (4,149) (5,149)};
+\end{axis}
+\end{tikzpicture}%
+}
+\caption{\textbf{Continual 5-Cycle Sleep--Wake Consolidation ($t_1 \to t_5$).} Comparing \textsc{VeriMeMo} against Task-Arithmetic, DARE-Linear, and TIES ($\rho=0.3$) LoRA merging as well as monolithic \textsc{Full-Retrain}: (a) additive adapter merging plateaus at $70.7\text{--}74.1\%$ due to vector interference between stale and edited shards, whereas \textsc{VeriMeMo} maintains $98.3\%$; (b) additive merging retains $90.0\%$ residual weight leakage on deleted entities, whereas \textsc{VeriMeMo}'s shard retirement achieves $0.0\%$ leakage; (c) targeted 2-hop shard refresh cuts cumulative SFT document training by $54.8\%$ relative to \textsc{Full-Retrain} ($429$ vs.\ $949$ docs).}
+\label{fig:continual-stream}
+\end{figure*}

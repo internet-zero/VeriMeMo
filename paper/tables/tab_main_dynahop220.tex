@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Main Multi-Seed Results on \textsc{DynaHop-220}} ($N=220$ questions across $864$ document states; mean $\pm$ std over 3 seeds). Best accuracy/compliance per column in \textbf{bold}, second-best \underline{underlined}. All iterative baselines share the identical turn cap ($B_{\text{rag}}=3$).}
+\label{tab:main-dynahop220}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{System} & \textbf{Overall (\%)} & \textbf{Static} & \textbf{Added} & \textbf{Edit Fresh.} & \textbf{Del.\ Comp.} & \textbf{Cite Faith.} & \textbf{2-Hop} & \textbf{3-Hop} & \textbf{4-Hop} & \textbf{Tokens} \\
+\midrule
+BM25-RAG & 13.6$\pm$0.0 & 1.1 & 12.5 & 4.0 & 55.0 & 10.9 & 1.4 & 23.0 & 12.0 & 128 \\
+Hybrid-RAG & 13.2$\pm$0.0 & 3.3 & 5.0 & 2.0 & 57.5 & 10.4 & 2.9 & 20.0 & 14.0 & 128 \\
+HippoRAG2 & 70.0$\pm$0.0 & 63.3 & \underline{95.0} & 60.0 & 72.5 & 69.1 & 74.3 & \underline{89.0} & 26.0 & 152 \\
+Agentic-RAG & 69.5$\pm$0.0 & 68.9 & 82.5 & 56.0 & \underline{75.0} & 67.7 & 78.6 & 85.0 & 26.0 & 369 \\
+Agentic-RAG+HyDE & 59.6$\pm$0.0 & 72.2 & 60.0 & \underline{64.0} & 25.0 & 55.0 & 78.6 & 71.0 & 10.0 & 441 \\
+Pure-MeMo & 36.4$\pm$0.9 & \underline{84.4} & 0.0 & 3.3 & 5.8 & 1.1 & 32.9 & 34.3 & 45.3 & 74 \\
+VeriMeMo (No Tomb.) & \underline{77.0$\pm$0.3} & 98.5 & 100.0 & 81.3 & 0.0 & \underline{77.0} & \underline{85.7} & 82.0 & \underline{54.7} & 402 \\
+\midrule
+\textbf{VeriMeMo (Ours)} & \textbf{94.8$\pm$0.7} & \textbf{98.5} & \textbf{100.0} & \textbf{81.3} & \textbf{98.3} & \textbf{94.8} & \textbf{100.0} & \textbf{100.0} & \textbf{77.3} & \textbf{362} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
