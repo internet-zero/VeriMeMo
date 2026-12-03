@@ -203,7 +203,8 @@ def write_hop_and_live_llm_figure(
     ymin=0, ymax=112,
     ymajorgrids=true,
     grid style={{dashed, gray!28}},
-    legend style={{at={{(0.5,1.03)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    legend style={{at={{(0.5,1.02)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    title style={{yshift=19pt}},
     title={{\small (a) Multi-Hop Depth Scaling (\textsc{{DynaHop-220}})}},
 ]
 {chr(10).join(hop_plots)}
@@ -231,7 +232,7 @@ def write_hop_and_live_llm_figure(
 \end{{axis}}
 \end{{tikzpicture}}
 \end{{minipage}}
-\caption{{\textbf{{Compositional Depth Scaling and Live 27B Neural Latency.}} (a) Graph-based \textsc{{HippoRAG2}} and iterative \textsc{{Agentic-RAG}} reach $84.0\text{{--}}89.0\%$ on 3-hop chains but drop sharply to $26.0\%$ at 4 hops due to bridge dilution and turn exhaustion, whereas \textsc{{VeriMeMo}} sustains $77.3\%$ on 4-hop chains via Step-5 parametric entity surfacing. (b) Under live \texttt{{Qwen3.8-27B}} inference (\textsc{{DynaHop-36-Live}}), \textsc{{VeriMeMo}} achieves $88.9\%$ accuracy at $0.65\text{{ s/query}}$---a $7.06\times$ speedup and $2.52\times$ token reduction over \textsc{{Agentic-RAG}} ($4.57\text{{ s/query}}$).}}
+\caption{{\textbf{{Compositional Depth Scaling and Live 27B Neural Latency.}} (a) Graph-based \textsc{{HippoRAG2}} and iterative \textsc{{Agentic-RAG}} reach $85.0\text{{--}}89.0\%$ on 3-hop chains but drop sharply to $26.0\%$ at 4 hops due to bridge dilution and turn exhaustion, whereas \textsc{{VeriMeMo}} sustains $77.3\%$ on 4-hop chains via Step-5 parametric entity surfacing. (b) Under live \texttt{{Qwen3.8-27B}} inference (\textsc{{DynaHop-36-Live}}), \textsc{{VeriMeMo}} achieves $88.9\%$ accuracy at $0.65\text{{ s/query}}$---a $7.06\times$ speedup and $2.52\times$ token reduction over \textsc{{Agentic-RAG}} ($4.57\text{{ s/query}}$).}}
 \label{{fig:hop-and-live}}
 \end{{figure*}}
 """
@@ -338,10 +339,10 @@ def write_budget_and_pareto_figure(dynahop_report: dict[str, Any], path: str | P
 
     colors = {
         "VeriMeMo": ("purple!85!black", "above left"),
-        "VeriMeMo (No Tomb.)": ("violet!65!black", "below right"),
+        "VeriMeMo (No Tomb.)": ("violet!65!black", "above left"),
         "HippoRAG2": ("teal!80!black", "above right"),
         "Agentic-RAG": ("orange!85!black", "below left"),
-        "Agentic-RAG+HyDE": ("brown!80!black", "below"),
+        "Agentic-RAG+HyDE": ("brown!80!black", "below left"),
         "Pure-MeMo": ("gray!75!black", "above right"),
         "BM25-RAG": ("blue!75!black", "right"),
         "Hybrid-RAG": ("cyan!75!black", "above left"),
@@ -367,7 +368,7 @@ def write_budget_and_pareto_figure(dynahop_report: dict[str, Any], path: str | P
 \centering
 \begin{{tikzpicture}}
 \begin{{axis}}[
-    width=\linewidth,
+    width=0.95\linewidth,
     height=5.4cm,
     xlabel={{Verification Retrieval Budget $B_{{\text{{rag}}}}$ (Max Hops)}},
     ylabel={{Score (\%)}},
@@ -375,7 +376,8 @@ def write_budget_and_pareto_figure(dynahop_report: dict[str, Any], path: str | P
     ymin=0, ymax=108,
     ymajorgrids=true,
     grid style={{dashed, gray!28}},
-    legend style={{at={{(0.5,1.03)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    legend style={{at={{(0.5,1.02)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    title style={{yshift=11pt}},
     title={{\small (a) Verification Budget $B_{{\text{{rag}}}}$ Sensitivity}},
 ]
 \addplot[color=purple!85!black, mark=*, very thick] coordinates {{{b_overall}}};
@@ -390,22 +392,23 @@ def write_budget_and_pareto_figure(dynahop_report: dict[str, Any], path: str | P
 \centering
 \begin{{tikzpicture}}
 \begin{{axis}}[
-    width=\linewidth,
+    width=0.95\linewidth,
     height=5.4cm,
     xlabel={{Average Context Tokens / Query}},
     ylabel={{Overall Accuracy (\%)}},
-    xmin=50, xmax=480,
+    xmin=50, xmax=505,
     ymin=5, ymax=108,
     ymajorgrids=true,
     xmajorgrids=true,
     grid style={{dashed, gray!28}},
+    title style={{yshift=11pt}},
     title={{\small (b) \textsc{{DynaHop-220}} Accuracy--Token Frontier}},
 ]
 {chr(10).join(scatter_nodes)}
 \end{{axis}}
 \end{{tikzpicture}}
 \end{{minipage}}
-\caption{{\textbf{{Verification Budget Scaling and Token Efficiency.}} (a) A single verification hop ($B_{{\text{{rag}}}}=1$) already lifts \textsc{{VeriMeMo}} to $76.4\%$ overall accuracy---surpassing 3-turn \textsc{{Agentic-RAG}} ($69.1\%$) and \textsc{{HippoRAG2}} ($70.0\%$)---while $B_{{\text{{rag}}}}=3$ reaches $94.8\%$ and early-stops at $1.31$ average hops. (b) \textsc{{VeriMeMo}} dominates the accuracy--token Pareto frontier ($94.8\%$ at $362$ tokens vs.\ $59.6\%$ at $441$ tokens for \textsc{{HyDE-RAG}}).}}
+\caption{{\textbf{{Verification Budget Scaling and Token Efficiency.}} (a) A single verification hop ($B_{{\text{{rag}}}}=1$) already lifts \textsc{{VeriMeMo}} to $76.4\%$ overall accuracy---surpassing 3-turn \textsc{{Agentic-RAG}} ($69.5\%$) and \textsc{{HippoRAG2}} ($70.0\%$)---while $B_{{\text{{rag}}}}=3$ reaches $94.8\%$ and early-stops at $1.31$ average hops. (b) \textsc{{VeriMeMo}} dominates the accuracy--token Pareto frontier ($94.8\%$ at $362$ tokens vs.\ $59.6\%$ at $441$ tokens for \textsc{{HyDE-RAG}}).}}
 \label{{fig:budget-pareto}}
 \end{{figure*}}
 """
@@ -455,7 +458,8 @@ def write_stress_sweeps_figure(
     ymin=0, ymax=108,
     ymajorgrids=true,
     grid style={{dashed, gray!28}},
-    legend style={{at={{(0.5,1.03)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    legend style={{at={{(0.5,1.02)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    title style={{yshift=19pt}},
     title={{\small (a) Corpus Distractor Noise Scaling}},
 ]
 {chr(10).join(n_plots)}
@@ -468,7 +472,7 @@ def write_stress_sweeps_figure(
 \centering
 \begin{{tikzpicture}}
 \begin{{axis}}[
-    width=\linewidth,
+    width=0.95\linewidth,
     height=5.4cm,
     xlabel={{Injected Parametric Corruption Rate (\%)}},
     ylabel={{Static QA Accuracy (\%)}},
@@ -477,7 +481,8 @@ def write_stress_sweeps_figure(
     ymin=35, ymax=108,
     ymajorgrids=true,
     grid style={{dashed, gray!28}},
-    legend style={{at={{(0.5,1.03)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    legend style={{at={{(0.5,1.02)}}, anchor=south, legend columns=3, font=\scriptsize, draw=none}},
+    title style={{yshift=19pt}},
     title={{\small (b) Parametric Confabulation Resilience}},
 ]
 \addplot[color=purple!85!black, mark=*, very thick] coordinates {{{h_strict}}};
@@ -487,7 +492,7 @@ def write_stress_sweeps_figure(
 \end{{axis}}
 \end{{tikzpicture}}
 \end{{minipage}}
-\caption{{\textbf{{Adversarial Stress Sweeps on \textsc{{DynaHop-220}}.}} (a) Scaling entity-sharing distractor passages up to $6\times$ pushes \textsc{{Agentic-RAG}} down to $65.0\%$ while \textsc{{HippoRAG2}} plateaus near $70.5\%$, whereas \textsc{{VeriMeMo}} uses parametric entity steering $\mathcal{{E}}^\star$ to remain above $94.1\%$. (b) Corrupting up to $50\%$ of parametric answers causes linear collapse in \textsc{{Pure-MeMo}} ($84.4\% \to 42.2\%$), whereas Stage-3 verbatim verification sustains $97.8\%$ static accuracy.}}
+\caption{{\textbf{{Adversarial Stress Sweeps on \textsc{{DynaHop-220}}.}} (a) Scaling entity-sharing distractor passages up to $6\times$ pushes \textsc{{Agentic-RAG}} down to $65.5\%$ while \textsc{{HippoRAG2}} plateaus near $70.5\%$, whereas \textsc{{VeriMeMo}} uses parametric entity steering $\mathcal{{E}}^\star$ to remain above $94.1\%$. (b) Corrupting up to $50\%$ of parametric answers causes linear collapse in \textsc{{Pure-MeMo}} ($84.4\% \to 42.2\%$), whereas Stage-3 verbatim verification sustains $97.8\%$ static accuracy.}}
 \label{{fig:stress-sweeps}}
 \end{{figure*}}
 """
@@ -521,13 +526,13 @@ def write_conflict_and_ablation_figure(dynahop_report: dict[str, Any], path: str
 
     tex = rf"""\begin{{figure*}}[t]
 \centering
-\begin{{minipage}}[t]{{0.47\textwidth}}
+\begin{{minipage}}[t]{{0.48\textwidth}}
 \centering
 \begin{{tikzpicture}}
 \begin{{axis}}[
     xbar,
     bar width=11pt,
-    width=\linewidth,
+    width=0.72\linewidth,
     height=5.1cm,
     xmin=0, xmax=52,
     xlabel={{Share of \textsc{{DynaHop-220}} Queries (\%)}},
@@ -552,13 +557,13 @@ def write_conflict_and_ablation_figure(dynahop_report: dict[str, Any], path: str
 \end{{tikzpicture}}
 \end{{minipage}}
 \hfill
-\begin{{minipage}}[t]{{0.49\textwidth}}
+\begin{{minipage}}[t]{{0.48\textwidth}}
 \centering
 \begin{{tikzpicture}}
 \begin{{axis}}[
     xbar,
     bar width=10pt,
-    width=\linewidth,
+    width=0.74\linewidth,
     height=5.1cm,
     xmin=0, xmax=112,
     xlabel={{Overall Accuracy (\%)}},
