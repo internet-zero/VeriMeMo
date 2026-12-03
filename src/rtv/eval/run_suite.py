@@ -12,6 +12,8 @@ from rtv.agent.baselines import (
     AgenticRAGBaseline,
     AgenticRAGHyDEBaseline,
     BM25RAGBaseline,
+    HippoRAG2Baseline,
+    HybridRAGBaseline,
     PureMeMoBaseline,
 )
 from rtv.agent.orchestrator import RememberThenVerifyAgent
@@ -83,9 +85,11 @@ def run_benchmark_suite(
     # Configure systems
     systems = [
         ("BM25-RAG", BM25RAGBaseline(executive_llm, base_index)),
+        ("Hybrid-RAG", HybridRAGBaseline(executive_llm, base_index)),
+        ("HippoRAG2", HippoRAG2Baseline(executive_llm, base_index)),
         ("Agentic-RAG", AgenticRAGBaseline(executive_llm, base_index, max_turns=3)),
         ("Agentic-RAG+HyDE", AgenticRAGHyDEBaseline(executive_llm, base_index, max_turns=3)),
-        ("Pure-MeMo", PureMeMoBaseline(memory_model)),
+        ("Pure-MeMo", PureMeMoBaseline(memory_model, executive_llm=executive_llm)),
         (
             "VeriMeMo (No Tomb.)",
             RememberThenVerifyAgent(
