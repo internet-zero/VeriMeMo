@@ -70,13 +70,13 @@ class InMemoryParametricModel:
         if shard_id in self.shards:
             self.shards[shard_id].active = False
 
-    def active_reflections(self) -> list[tuple[str, ReflectionQA]]:
+    def active_reflections(self) -> list[tuple[str, int, ReflectionQA]]:
         # Newer shards override older shards for the same entity set
-        items: list[tuple[str, ReflectionQA]] = []
+        items: list[tuple[str, int, ReflectionQA]] = []
         for shard in sorted(self.shards.values(), key=lambda s: s.watermark):
             if shard.active:
                 for r in shard.reflections:
-                    items.append((shard.shard_id, r))
+                    items.append((shard.shard_id, shard.watermark, r))
         return items
 
     def query(self, question: str, hint_entities: list[str] | None = None) -> MemoryResponse:
@@ -88,7 +88,7 @@ class InMemoryParametricModel:
         best_score = 0.0
         best_match: tuple[str, ReflectionQA] | None = None
 
-        for shard_id, refl in self.active_reflections():
+        for shard_id, shard_wm, refl in self.active_reflections():
             named_hits = 0.0
             attr_hits = 0.0
             refl_ents_lower = [e.lower() for e in refl.entities]
@@ -126,7 +126,7 @@ class InMemoryParametricModel:
             ent_hits = named_hits + attr_hits
             q_overlap = len(_tokenize(refl.question) & q_tokens) * 0.25
             step_bonus = 1.5 if refl.step == "cross_doc" else (0.5 if refl.step == "direct" else 0.0)
-            recency_bonus = refl.timestamp * 0.01
+            recency_bonus = shard_wm * 0.02 + refl.timestamp * 0.01
             score = ent_hits + q_overlap + step_bonus + recency_bonus
 
             if named_hits >= 2.5 and score > best_score:

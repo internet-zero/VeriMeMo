@@ -17,6 +17,14 @@ def exact_match(pred: str, gold: str) -> float:
     return 1.0 if " ".join(_norm_tokens(pred)) == " ".join(_norm_tokens(gold)) else 0.0
 
 
+def is_answer_correct(question: EvalQuestion, result: AgentResult) -> bool:
+    if question.expected_behavior == ExpectedBehavior.ABSTAIN:
+        return bool(result.abstained)
+    if result.abstained:
+        return False
+    return exact_match(result.answer, question.gold_answer) == 1.0
+
+
 def token_f1(pred: str, gold: str) -> float:
     p_toks = _norm_tokens(pred)
     g_toks = _norm_tokens(gold)
