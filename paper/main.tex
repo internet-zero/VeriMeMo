@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta}
+\pgfplotsset{compat=1.18}
+
+\title{\textbf{VeriMeMo: Verifiable Memory as a Model}\\[4pt]
+\large \emph{Remember, Then Verify} --- Coupling Parametric Memory Models with Agentic RAG for Dynamic Knowledge}
+\author{Akshay Reddy}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) achieve strong general reasoning yet remain frozen after pretraining until costly updates. Recently, \textbf{MeMo} (\emph{Memory as a Model})~\citep{quek2026memo} demonstrated that distilling an external corpus into a small, dedicated parametric Memory Model queried by a frozen Executive LLM captures cross-document relationships, resists retrieval noise, and avoids catastrophic forgetting. However, purely parametric memory leaves three deployment-critical gaps unsolved: \textbf{(1) lack of verifiable source provenance}, \textbf{(2) susceptibility to parametric hallucination}, and \textbf{(3) inability to cleanly update or delete mutated facts without full retraining}.
+
+We introduce \textbf{VeriMeMo} (\emph{Verifiable Memory as a Model}), a dual-memory ``sleep--wake'' framework built around a four-stage \textbf{Remember, Then Verify} protocol. At inference time, the frozen Executive LLM first consults a modular parametric Memory Model ($\mathcal{M}_\varphi$) as a noise-resistant global map to surface hidden entities and cross-document hypotheses (\emph{Remember}), and then dispatches targeted Agentic RAG calls against a verbatim Base Index ($\mathcal{I}_{\text{base}}$) and a real-time Hot-Delta Store ($\mathcal{I}_{\text{hot}}$) to verify claims, detect recent edits or deletion tombstones, resolve conflicts, and attach exact citations (\emph{Verify}). Meanwhile, corpus mutations take effect immediately in $\mathcal{I}_{\text{hot}}$ and consolidate offline into modular, removable LoRA memory shards. Across a 56-question dynamic multi-hop benchmark spanning static QA, additions, timestamped edits, deletions, $0\times$--$5\times$ distractor noise scaling, and up to 50\% injected memory hallucinations, \textbf{VeriMeMo} achieves 100\% overall accuracy, 100\% edit freshness, 100\% deletion compliance, and 100\% citation faithfulness while consuming fewer retrieval hops and tokens than blind Agentic RAG.
+\end{abstract}
+
+\section{Introduction}
+Frozen frontier LLMs require external knowledge systems to answer multi-hop questions over private, domain-specific, and continuously mutating corpora. Existing paradigms expose a sharp trade-off between \emph{cross-document synthesis} and \emph{verifiable freshness}:
+\begin{itemize}
+    \item \textbf{Agentic RAG}~\citep{yao2023react} offers verbatim provenance and immediate updates, but blind iterative search degrades when entry clues and target passages share minimal lexical overlap or are surrounded by distractor documents.
+    \item \textbf{Parametric Memory Models} such as MeMo~\citep{quek2026memo} distill corpora into reflection Q\&As and fine-tune a compact Memory Model (1.5B--14B), achieving strong cross-document synthesis and noise robustness without context bloat, yet cannot cite exact passages, can hallucinate exact values, and lack edit or deletion semantics.
+\end{itemize}
+Inspired by Complementary Learning Systems~\citep{mcclelland1995cls}---which pair slow, consolidated neocortical memory with fast, episodic hippocampal memory---we introduce \textbf{VeriMeMo}. In VeriMeMo, parametric memory \emph{steers} retrieval (turning blind multi-hop search into targeted verification), while live retrieval \emph{grounds, updates, and verifies} parametric memory.
+
+\input{figures/fig_architecture.tex}
+
+\section{Method: VeriMeMo}
+\subsection{System Components}
+As shown in Figure~\ref{fig:architecture}, VeriMeMo comprises four components:
+\begin{enumerate}
+    \item \textbf{Frozen Executive Agent ($\mathcal{M}_\theta$):} Any open or proprietary black-box LLM; never fine-tuned and requires no weight or logit access.
+    \item \textbf{Parametric Memory Model ($\mathcal{M}_\varphi$):} A compact LLM (e.g., Qwen2.5-1.5B--14B) equipped with modular time-window LoRA shards~\citep{hu2022lora} trained on MeMo's 5-step reflections, stamped with consolidation watermark $T_{\text{mem}}$.
+    \item \textbf{Verbatim Base Index ($\mathcal{I}_{\text{base}}$):} A hybrid BM25 + dense index storing verbatim chunks, document IDs, version numbers, and \texttt{last\_updated} timestamps.
+    \item \textbf{Real-Time Hot-Delta Store ($\mathcal{I}_{\text{hot}}$):} A lightweight mutable index holding post-$T_{\text{mem}}$ additions, timestamped edits ($t > T_{\text{mem}}$), and \textbf{deletion tombstones} that suppress stale parametric recall.
+\end{enumerate}
+
+\subsection{Online 4-Stage Protocol: \emph{Remember, Then Verify}}
+Given a complex query $q$, $\mathcal{M}_\theta$ executes:
+\begin{enumerate}
+    \item \textbf{Memory Grounding (\emph{Remember}):} Query $\mathcal{M}_\varphi$ to obtain noise-free initial context and candidate bridge entities without polluting the Executive's context window.
+    \item \textbf{Entity Identification (\emph{Remember}):} Refine candidate entity set $\mathcal{E}^\star$ and draft hypotheses using cross-document reflections; immediately escalate to Agentic RAG if confidence is low or $q$ targets post-watermark events.
+    \item \textbf{Memory-Guided Agentic RAG (\emph{Verify}):} Use $\mathcal{E}^\star$ to issue high-precision queries against $\mathcal{I}_{\text{hot}}$ (checking edits and tombstones) and $\mathcal{I}_{\text{base}}$ (fetching verbatim passages), with a bounded $B_{\text{rag}}$ fallback loop if evidence contradicts $\mathcal{M}_\varphi$ or reveals missing hops.
+    \item \textbf{Conflict-Aware Synthesis:} Resolve disagreements between $\mathcal{M}_\varphi$ and retrieved evidence $\mathcal{R}$ under the deterministic 6-case trust policy in Table~\ref{tab:conflict-policy}, emitting inline citations \texttt{(doc\_id, timestamp)}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Formal 6-case Conflict Resolution \& Trust Policy governing Stage 4 synthesis.}
+\label{tab:conflict-policy}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Case} & \textbf{Parametric Memory ($\mathcal{M}_\varphi$)} & \textbf{Retrieved Evidence ($\mathcal{R}$)} & \textbf{Resolution Policy} \\
+\midrule
+1. Agreement & Claims $X$ & Verbatim passage confirms $X$ & Accept $X$ with inline citation \\
+2. Stale Memory & Claims $X_{\text{old}}$ & Hot-delta / newer doc ($t > T_{\text{mem}}$) states $X_{\text{new}}$ & Override with $X_{\text{new}}$ (recency wins) \\
+3. Deleted Fact & Claims $X$ & Tombstone present / source removed & Suppress $X$ and abstain \\
+4. Hallucinated Memory & Claims $X$ (wrong value) & Source passage explicitly states $Y$ & Override with $Y$ (verbatim text wins) \\
+5. Retrieval Noise / Miss & Strong cross-doc claim $X$ & Top-$k$ chunks lack entity alignment & Trigger targeted re-query using $\mathcal{E}^\star$ \\
+6. Unverifiable Claim & Claims $X$ & No supporting passage within budget $B_{\text{rag}}$ & Abstain (strict) or hedge (permissive) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Sleep--Wake Continual Consolidation}
+During the \textbf{Wake Phase}, additions, edits, and deletions take effect in $\mathcal{I}_{\text{hot}}$ in milliseconds with zero retraining latency. Periodically during the \textbf{Sleep Phase}, MeMo's 5-step reflection generator runs over delta documents and their entity-connected neighbors, training a new time-window LoRA shard merged via TIES~\citep{yadav2023ties} or routed dynamically. For deletions, only the affected shard is retired and retrained without the deleted documents, providing true weight-level unlearning before advancing $T_{\text{mem}}$ and flushing $\mathcal{I}_{\text{hot}}$.
+
+\section{Experimental Setup}
+We evaluate on our dynamic multi-hop enterprise corpus ($N=56$ 2-hop and 3-hop questions across 155+ base documents and 8 domains: payments, reliability, AI, infrastructure, security, devprod, search, and observability), partitioned into four splits: \textbf{Static} ($n=26$), \textbf{Added} ($n=8$, injected at $t_1$), \textbf{Edited} ($n=12$, facts mutated at $t_1 > T_{\text{mem}}$), and \textbf{Deleted} ($n=10$, removed and tombstoned at $t_2$). We additionally run (a) a \textbf{Noise Robustness Sweep} scaling distractor passages from $0\times$ to $5\times$, and (b) a \textbf{Parametric Hallucination Sweep} corrupting 0\%, 25\%, and 50\% of $\mathcal{M}_\varphi$'s static entity answers. Baselines include BM25-RAG, Agentic-RAG, Agentic-RAG+HyDE~\citep{gao2023hyde}, Pure-MeMo~\citep{quek2026memo}, and an ablation without Hot-Delta tombstones (\texttt{VeriMeMo (No Tomb.)}). Our codebase also provides direct loaders for \textsc{MuSiQue}~\citep{trivedi2022musique} and PEFT/LoRA training on Qwen2.5-1.5B for live scaling.
+
+\section{Results \& Analysis}
+\subsection{Main Dynamic Benchmark}
+Table~\ref{tab:main-results} and Figure~\ref{fig:split-breakdown} present the end-to-end results across all 56 multi-hop questions. Pure-MeMo solves 100\% of static cross-document queries with the lowest token cost, but drops to 0\% on additions, edits, deletions, and citation faithfulness. Blind BM25-RAG and Agentic-RAG struggle when entry clues and policy documents share little lexical overlap, and fail to abstain on deleted facts. \textbf{VeriMeMo} achieves 100\% across every metric while cutting average retrieval hops and tokens compared to Agentic-RAG and Agentic-RAG+HyDE. Removing Hot-Delta tombstones (\texttt{VeriMeMo (No Tomb.)}) causes deletion compliance to drop from 100\% to 0\%, confirming that explicit tombstones are essential to suppress stale parametric recall before Sleep consolidation.
+
+\input{tables/main_results.tex}
+\input{figures/fig_split_breakdown.tex}
+
+\subsection{Noise Robustness, Efficiency, and Hallucination Resilience}
+Figure~\ref{fig:noise-sweep} shows accuracy as distractor passages scale from $0\times$ to $5\times$. While lexical and blind agentic baselines degrade under growing distractor collisions, \textbf{VeriMeMo} remains invariant because $\mathcal{M}_\varphi$ surfaces the exact target entities $\mathcal{E}^\star$ before retrieval. Figure~\ref{fig:pareto-hallucination}(a) plots the accuracy--token Pareto frontier, showing VeriMeMo strictly dominates Agentic-RAG and HyDE. Finally, Figure~\ref{fig:pareto-hallucination}(b) demonstrates hallucination resilience: even when 50\% of $\mathcal{M}_\varphi$'s answers are corrupted with fabricated values, VeriMeMo's Stage 4 trust policy detects the mismatch against $\mathcal{I}_{\text{base}}$ and overrides every hallucination, maintaining 100\% accuracy.
+
+\input{figures/fig_noise_sweep.tex}
+\input{figures/fig_pareto_hallucination.tex}
+
+\section{Related Work \& Limitations}
+Unlike HyDE~\citep{gao2023hyde}, which relies on pretrained parametric priors to hallucinate hypothetical passages, VeriMeMo's $\mathcal{M}_\varphi$ encodes private, corpus-specific entity bridges. Unlike graph-based RAG such as HippoRAG2~\citep{gutierrez2025hipporag2}, cross-document reasoning is amortized into compact LoRA weights while preserving verbatim retrieval for verification. Limitations include offline consolidation compute under high churn and the distinction between immediate output-level tombstone suppression versus sleep-phase weight-level shard retirement.
+
+\section{Conclusion}
+\textbf{VeriMeMo} shows that parametric memory models and Agentic RAG are complementary rather than competing paradigms. By coupling a modular Memory Model with a live Hot-Delta verifier under a formal conflict-resolution policy, VeriMeMo delivers MeMo's cross-document synthesis and noise robustness alongside exact citations, instant edit freshness, and deletion compliance.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
