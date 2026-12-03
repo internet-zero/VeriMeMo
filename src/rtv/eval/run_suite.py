@@ -20,12 +20,21 @@ from rtv.agent.orchestrator import RememberThenVerifyAgent
 from rtv.data.dynamic_mutator import build_synthetic_dynamic_benchmark
 from rtv.data.loaders import load_musique, load_synthetic_multihop
 from rtv.eval.charts import (
+    write_all_latex_tables,
     write_architecture_figure,
+    write_budget_and_pareto_figure,
+    write_conflict_and_ablation_figure,
+    write_continual_stream_figure,
+    write_dynahop_split_figure,
+    write_hop_and_live_llm_figure,
     write_noise_sweep_figure,
     write_pareto_and_hallucination_figure,
     write_split_breakdown_figure,
+    write_stress_sweeps_figure,
 )
+from rtv.eval.continual import run_continual_sleep_wake_experiment, serialize_continual_report
 from rtv.eval.metrics import SystemSummary, evaluate_system
+from rtv.eval.multiseed import run_dynahop220_multiseed, run_dynahop220_stress_sweeps
 from rtv.llm.client import LLMClient, OfflineExecutiveClient, OpenAICompatibleClient
 from rtv.memory_model.reflect_gen import ReflectionGenerator
 from rtv.memory_model.shard_manager import ShardManager
@@ -253,6 +262,58 @@ def run_hallucination_resilience_sweep(
     return curves
 
 
+def generate_all_publication_artifacts(
+    summary_json_path: str | Path = "results/benchmark_summary.json",
+    live_json_path: str | Path = "results/live_qwen27b_eval.json",
+    figures_dir: str | Path = "paper/figures",
+    tables_dir: str | Path = "paper/tables",
+) -> dict[str, Any]:
+    """Run DynaHop-220 multi-seed, 5-cycle continual stream, stress sweeps, and emit all 7 figures + 5 tables."""
+    dynahop_report = run_dynahop220_multiseed(seeds=(11, 22, 33), distractor_multiplier=2)
+    continual_hist = run_continual_sleep_wake_experiment(distractor_multiplier=1)
+    continual_report = serialize_continual_report(continual_hist)
+    stress_report = run_dynahop220_stress_sweeps(seed=11)
+
+    live_path = Path(live_json_path)
+    live_report: dict[str, Any] = (
+        json.loads(live_path.read_text(encoding="utf-8")) if live_path.exists() else {"systems": []}
+    )
+
+    summary_payload: dict[str, Any] = {
+        "dynahop220": dynahop_report,
+        "continual_stream": continual_report,
+        "stress_sweeps": stress_report,
+        "live_qwen27b": {
+            "benchmark": live_report.get("benchmark", "DynaHop-36-Live"),
+            "executive_llm": live_report.get("executive_llm", "qwen3.8:27b"),
+            "num_questions": live_report.get("num_questions", 0),
+            "total_wall_clock_sec": live_report.get("total_wall_clock_sec", 0.0),
+            "systems": live_report.get("systems", []),
+        },
+    }
+
+    out_json = Path(summary_json_path)
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
+
+    fdir = Path(figures_dir)
+    fdir.mkdir(parents=True, exist_ok=True)
+    write_architecture_figure(fdir / "fig_architecture.tex")
+    write_dynahop_split_figure(dynahop_report, fdir / "fig_split_breakdown.tex")
+    write_hop_and_live_llm_figure(dynahop_report, live_report, fdir / "fig_hop_and_live.tex")
+    write_continual_stream_figure(continual_report, fdir / "fig_continual_stream.tex")
+    write_budget_and_pareto_figure(dynahop_report, fdir / "fig_budget_pareto.tex")
+    write_stress_sweeps_figure(
+        stress_report["noise_sweep"],
+        stress_report["hallucination_sweep"],
+        fdir / "fig_stress_sweeps.tex",
+    )
+    write_conflict_and_ablation_figure(dynahop_report, fdir / "fig_conflict_ablation.tex")
+
+    write_all_latex_tables(dynahop_report, continual_report, live_report, tables_dir)
+    return summary_payload
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run VeriMeMo (Remember, Then Verify) benchmark & ablation suite.")
     parser.add_argument("--dataset", default="synthetic_multihop", choices=["synthetic_multihop", "musique"])
@@ -263,7 +324,28 @@ def main() -> None:
     parser.add_argument("--output", default="results/offline_ablation.json")
     parser.add_argument("--latex-table", default="paper/tables/main_results.tex")
     parser.add_argument("--figures-dir", default="paper/figures")
+    parser.add_argument("--tables-dir", default="paper/tables")
+    parser.add_argument(
+        "--generate-publication-artifacts",
+        action="store_true",
+        help="Generate results/benchmark_summary.json plus all 7 vector figures and 5 LaTeX tables.",
+    )
     args = parser.parse_args()
+
+    if args.generate_publication_artifacts:
+        summary = generate_all_publication_artifacts(
+            summary_json_path="results/benchmark_summary.json",
+            live_json_path="results/live_qwen27b_eval.json",
+            figures_dir=args.figures_dir,
+            tables_dir=args.tables_dir,
+        )
+        vm = next(r for r in summary["dynahop220"]["systems"] if r["system"] == "VeriMeMo")
+        print(
+            f"Generated results/benchmark_summary.json, 7 figures in {args.figures_dir}/, "
+            f"and 5 tables in {args.tables_dir}/ | DynaHop-220 VeriMeMo: "
+            f"{vm['overall_acc']['mean']*100:.1f}% +/- {vm['overall_acc']['std']*100:.1f}%"
+        )
+        return
 
     summaries, payload = run_benchmark_suite(
         dataset=args.dataset,

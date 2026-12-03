@@ -319,6 +319,7 @@ def run_dynahop220_multiseed(
                 "max_rag_budget": b_rag,
                 "overall_acc": _agg([s.overall_acc for s in summs]),
                 "static_acc": _agg([s.static_acc for s in summs]),
+                "added_acc": _agg([s.added_acc for s in summs]),
                 "edit_freshness": _agg([s.edit_freshness for s in summs]),
                 "deletion_compliance": _agg([s.deletion_compliance for s in summs]),
                 "citation_faithfulness": _agg([s.citation_faithfulness for s in summs]),
@@ -337,4 +338,79 @@ def run_dynahop220_multiseed(
         "ablations": ablations_summary,
         "budget_sweep": budget_summary,
         "error_analysis": error_analysis_seed0,
+    }
+
+
+def run_dynahop220_stress_sweeps(seed: int = 11) -> dict[str, Any]:
+    """Run adversarial distractor scaling (0x..6x) and parametric corruption (0%..50%) on DynaHop-220."""
+    llm = OfflineExecutiveClient()
+
+    noise_curves: dict[str, list[tuple[int, float]]] = {
+        "BM25-RAG": [],
+        "HippoRAG2": [],
+        "Agentic-RAG": [],
+        "Pure-MeMo": [],
+        "VeriMeMo": [],
+    }
+    for mult in (0, 1, 2, 4, 6):
+        dyn = build_dynahop_220_benchmark(distractor_multiplier=mult)
+        base_index = HybridDocumentIndex()
+        base_index.add_documents([Document(**{**d.__dict__}) for d in dyn.t0_documents])
+        raw_mem = InMemoryParametricModel()
+        mgr = ShardManager(raw_mem, ReflectionGenerator())
+        mgr.build_initial_shard(dyn.t0_documents, watermark=dyn.t0_watermark, num_modular_shards=8)
+        hot_delta = HotDeltaStore(enabled=True, enable_tombstones=True)
+        for m in dyn.t1_mutations + dyn.t2_mutations:
+            hot_delta.apply_mutation(m, base_index)
+        mem = RealisticLoRAMemoryWrapper(raw_mem, seed=seed)
+
+        runners = [
+            ("BM25-RAG", BM25RAGBaseline(llm, base_index, top_k=5)),
+            ("HippoRAG2", HippoRAG2Baseline(llm, base_index, top_k=6)),
+            ("Agentic-RAG", AgenticRAGBaseline(llm, base_index, max_turns=3, top_k=4)),
+            ("Pure-MeMo", PureMeMoBaseline(mem, executive_llm=llm)),
+            ("VeriMeMo", RememberThenVerifyAgent(llm, mem, base_index, hot_delta, mgr.watermark, max_rag_turns=3, strict_verification=True)),
+        ]
+        for sname, sys_obj in runners:
+            summ = evaluate_system(sname, dyn.questions, [sys_obj.answer(q.question_id, q.question) for q in dyn.questions])
+            noise_curves[sname].append((mult, round(summ.overall_acc, 4)))
+
+    # Parametric corruption resilience sweep on static split of DynaHop-220 (2x distractors)
+    dyn_h = build_dynahop_220_benchmark(distractor_multiplier=2)
+    static_qs = [q for q in dyn_h.questions if q.split == "static"]
+    base_h = HybridDocumentIndex()
+    base_h.add_documents([Document(**{**d.__dict__}) for d in dyn_h.t0_documents])
+    hot_h = HotDeltaStore(enabled=True, enable_tombstones=True)
+    for m in dyn_h.t1_mutations + dyn_h.t2_mutations:
+        hot_h.apply_mutation(m, base_h)
+
+    hallucination_curves: dict[str, list[tuple[int, float]]] = {
+        "Pure-MeMo": [],
+        "VeriMeMo-Permissive": [],
+        "VeriMeMo": [],
+    }
+    for pct in (0, 15, 30, 50):
+        num_corrupt = round(len(static_qs) * (pct / 100.0))
+        overrides = {
+            q.entities[-1]: "999,999 hallucinated_units"
+            for q in static_qs[:num_corrupt]
+            if q.entities
+        }
+        raw_h = InMemoryParametricModel(hallucination_overrides=overrides)
+        mgr_h = ShardManager(raw_h, ReflectionGenerator())
+        mgr_h.build_initial_shard(dyn_h.t0_documents, watermark=dyn_h.t0_watermark, num_modular_shards=8)
+        mem_h = RealisticLoRAMemoryWrapper(raw_h, seed=seed)
+
+        h_runners = [
+            ("Pure-MeMo", PureMeMoBaseline(mem_h, executive_llm=llm)),
+            ("VeriMeMo-Permissive", RememberThenVerifyAgent(llm, mem_h, base_h, hot_h, mgr_h.watermark, max_rag_turns=3, strict_verification=False)),
+            ("VeriMeMo", RememberThenVerifyAgent(llm, mem_h, base_h, hot_h, mgr_h.watermark, max_rag_turns=3, strict_verification=True)),
+        ]
+        for hname, hsys in h_runners:
+            hsumm = evaluate_system(hname, static_qs, [hsys.answer(q.question_id, q.question) for q in static_qs])
+            hallucination_curves[hname].append((pct, round(hsumm.static_acc, 4)))
+
+    return {
+        "noise_sweep": noise_curves,
+        "hallucination_sweep": hallucination_curves,
     }

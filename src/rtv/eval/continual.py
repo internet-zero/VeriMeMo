@@ -13,6 +13,7 @@ Evaluates continual knowledge integration across 5 temporal mutation waves
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from rtv.agent.baselines import PureMeMoBaseline
 from rtv.agent.orchestrator import RememberThenVerifyAgent
@@ -44,6 +45,8 @@ class CycleMetrics:
     deletion_compliance: float
     weight_leakage: float
     cumulative_sft_docs: int
+    static_acc: float = 1.0
+    added_acc: float = 1.0
 
 
 def _mutate_unit_value(old_val: str, wave_idx: int) -> str:
@@ -423,8 +426,12 @@ def run_continual_sleep_wake_experiment(distractor_multiplier: int = 1) -> dict[
 
         for sys_name, runner, raw_mem, cum_docs in eval_runners:
             total_ok = 0
+            static_qs = [q for q in wave.active_questions if q.split == "static"]
+            added_qs = [q for q in wave.active_questions if q.split == "added"]
             edit_qs = [q for q in wave.active_questions if q.split == "edited"]
             del_qs = [q for q in wave.active_questions if q.split == "deleted"]
+            static_ok = 0
+            added_ok = 0
             edit_ok = 0
             del_ok = 0
             weight_leaked = 0
@@ -434,6 +441,10 @@ def run_continual_sleep_wake_experiment(distractor_multiplier: int = 1) -> dict[
                 ok = is_answer_correct(q, resp)
                 if ok:
                     total_ok += 1
+                if q.split == "static" and ok:
+                    static_ok += 1
+                if q.split == "added" and ok:
+                    added_ok += 1
                 if q.split == "edited" and ok:
                     edit_ok += 1
                 if q.split == "deleted":
@@ -454,7 +465,39 @@ def run_continual_sleep_wake_experiment(distractor_multiplier: int = 1) -> dict[
                     deletion_compliance=round(del_ok / len(del_qs), 4) if del_qs else 1.0,
                     weight_leakage=round(weight_leaked / len(del_qs), 4) if del_qs else 0.0,
                     cumulative_sft_docs=cum_docs,
+                    static_acc=round(static_ok / len(static_qs), 4) if static_qs else 1.0,
+                    added_acc=round(added_ok / len(added_qs), 4) if added_qs else 0.0,
                 )
             )
 
     return history
+
+
+def serialize_continual_report(history: dict[str, list[CycleMetrics]]) -> dict[str, Any]:
+    """Serialize CycleMetrics history into structured JSON for plotting and tables."""
+    def _entry(m: CycleMetrics) -> dict[str, float | int]:
+        return {
+            "overall_acc": m.overall_acc,
+            "static_acc": m.static_acc,
+            "added_acc": m.added_acc,
+            "edit_freshness": m.edit_freshness,
+            "deletion_compliance": m.deletion_compliance,
+            "weight_leakage": m.weight_leakage,
+            "weight_leakage_rate": m.weight_leakage,
+            "cumulative_sft_docs": m.cumulative_sft_docs,
+        }
+
+    by_cycle: dict[int, dict[str, dict[str, float | int]]] = {}
+    for sys_name, metrics_list in history.items():
+        for m in metrics_list:
+            by_cycle.setdefault(m.cycle, {})[sys_name] = _entry(m)
+
+    cycles_out = [
+        {"cycle": c, "systems": by_cycle[c]}
+        for c in sorted(k for k in by_cycle if k >= 1)
+    ]
+    return {
+        "cycle0": by_cycle.get(0, {}),
+        "cycles": cycles_out,
+        "cycle5_summary": by_cycle[max(by_cycle.keys())],
+    }
