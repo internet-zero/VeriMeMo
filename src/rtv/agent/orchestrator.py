@@ -316,13 +316,20 @@ class RememberThenVerifyAgent:
             abstained = True
         else:
             if not isinstance(self.executive_llm, OfflineExecutiveClient):
-                evidence = "\n".join(f"[{c.doc_id} | t={c.timestamp}] {c.span}" for c in citations)
-                out = self.executive_llm.complete(
-                    (
+                if citations:
+                    evidence = "\n".join(f"[{c.doc_id} | t={c.timestamp}] {c.span}" for c in citations)
+                    sys_msg = (
                         "You are the VeriMeMo Executive Agent. Answer with ONLY the concise exact "
-                        "fact value (e.g. '2,500 req/min', '15 seconds', 'AES-256-GCM') grounded "
-                        "strictly in the verified evidence. If deleted or unsupported, reply ABSTAIN."
-                    ),
+                        "fact value + unit (e.g. '2,500 req/min', '15 seconds', 'AES-256-GCM', '14 shards') "
+                        "grounded strictly in the verified evidence. If deleted or unsupported, reply ABSTAIN."
+                    )
+                else:
+                    evidence = "(no contradicting document retrieved; permissive fallback to parametric memory)"
+                    sys_msg = (
+                        "Output ONLY the concise exact fact value + unit from the parametric recall hypothesis."
+                    )
+                out = self.executive_llm.complete(
+                    sys_msg,
                     f"Question: {question}\nVerified resolution ({resolution.case.value}): {resolution.final_claim}\nEvidence:\n{evidence}",
                 )
                 total_tokens += out.tokens_used
