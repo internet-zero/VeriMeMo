@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Main evaluation results across static multi-hop QA and dynamic corpus mutations (additions, timestamped edits, and deletions).}
+\label{tab:main-results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+System & Overall & Static & Added & Edit Fresh. & Del. Comp. & Cite Faith. & Hops & Tokens \\
+\midrule
+BM25-RAG & 16.1\% & 23.1\% & 12.5\% & 16.7\% & 0.0\% & 14.3\% & 1.00 & 134 \\
+Agentic-RAG & 26.8\% & 23.1\% & 87.5\% & 16.7\% & 0.0\% & 25.0\% & 2.32 & 341 \\
+Agentic-RAG+HyDE & 30.4\% & 26.9\% & 87.5\% & 25.0\% & 0.0\% & 28.6\% & 2.29 & 400 \\
+Pure-MeMo & 46.4\% & 100.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.00 & 76 \\
+VeriMeMo (No Tomb.) & 82.1\% & 100.0\% & 100.0\% & 100.0\% & 0.0\% & 82.1\% & 1.32 & 307 \\
+\midrule
+\textbf{VeriMeMo} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{1.14} & \textbf{274} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
