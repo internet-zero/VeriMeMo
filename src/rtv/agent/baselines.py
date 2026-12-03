@@ -147,11 +147,43 @@ class HippoRAG2Baseline:
         self.top_k = top_k
         self.damping = damping
         self.ppr_iters = ppr_iters
+        self._cached_ver: int = -1
+        self._neighbors: dict[str, list[str]] = {}
+        self._docs_by_node: dict[str, Any] = {}
+        self._entity_surface_map: dict[str, str] = {}
+
+    def _ensure_graph(self) -> None:
+        ver = getattr(self.base_index, "_version_counter", -1)
+        if ver == self._cached_ver and self._docs_by_node:
+            return
+        neighbors: dict[str, list[str]] = defaultdict(list)
+        docs_by_node: dict[str, Any] = {}
+        entity_surface_map: dict[str, str] = {}
+        for d in self.base_index.all_documents():
+            if d.superseded:
+                continue
+            d_node = f"doc:{d.doc_id}"
+            docs_by_node[d_node] = d
+            for ent in d.entities:
+                # Only link proper-noun / codename entities in the KG (avoid generic attribute super-hubs)
+                if not ent or not (ent[0].isupper() or any(ch.isdigit() for ch in ent)):
+                    continue
+                e_node = f"ent:{ent.lower()}"
+                entity_surface_map[e_node] = ent
+                neighbors[d_node].append(e_node)
+                neighbors[e_node].append(d_node)
+        self._neighbors = neighbors
+        self._docs_by_node = docs_by_node
+        self._entity_surface_map = entity_surface_map
+        self._cached_ver = ver
 
     def answer(self, question_id: str, question: str) -> AgentResult:
         t0 = time.perf_counter()
-        live_docs = [d for d in self.base_index.all_documents() if not d.superseded]
-        if not live_docs:
+        self._ensure_graph()
+        docs_by_node = self._docs_by_node
+        neighbors = self._neighbors
+        entity_surface_map = self._entity_surface_map
+        if not docs_by_node:
             return AgentResult(
                 system_name=self.name,
                 question_id=question_id,
@@ -161,20 +193,6 @@ class HippoRAG2Baseline:
                 retrieval_hops=1,
                 tokens_used=20,
             )
-
-        # Build bipartite graph between doc nodes ("doc:<id>") and entity nodes ("ent:<lower>")
-        neighbors: dict[str, list[str]] = defaultdict(list)
-        docs_by_node: dict[str, Any] = {}
-        entity_surface_map: dict[str, str] = {}
-
-        for d in live_docs:
-            d_node = f"doc:{d.doc_id}"
-            docs_by_node[d_node] = d
-            for ent in d.entities:
-                e_node = f"ent:{ent.lower()}"
-                entity_surface_map[e_node] = ent
-                neighbors[d_node].append(e_node)
-                neighbors[e_node].append(d_node)
 
         # Seed personalization distribution from top seed search hits + entity mentions in query
         seed_hits = self.base_index.search(question, top_k=4)

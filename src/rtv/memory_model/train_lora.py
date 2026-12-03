@@ -62,13 +62,19 @@ class InMemoryParametricModel:
     def __init__(self, hallucination_overrides: dict[str, str] | None = None) -> None:
         self.shards: dict[str, LoRAShard] = {}
         self.hallucination_overrides = hallucination_overrides or {}
+        self._compiled_cache_key: tuple[tuple[str, int, bool, int], ...] | None = None
+        self._compiled_items: list[
+            tuple[str, int, ReflectionQA, list[tuple[str, str, bool, set[str]]], str, set[str]]
+        ] = []
 
     def attach_shard(self, shard: LoRAShard) -> None:
         self.shards[shard.shard_id] = shard
+        self._compiled_cache_key = None
 
     def retire_shard(self, shard_id: str) -> None:
         if shard_id in self.shards:
             self.shards[shard_id].active = False
+            self._compiled_cache_key = None
 
     def active_reflections(self) -> list[tuple[str, int, ReflectionQA]]:
         # Newer shards override older shards for the same entity set
@@ -79,6 +85,32 @@ class InMemoryParametricModel:
                     items.append((shard.shard_id, shard.watermark, r))
         return items
 
+    def _compiled_active_reflections(
+        self,
+    ) -> list[tuple[str, int, ReflectionQA, list[tuple[str, str, bool, set[str]]], str, set[str]]]:
+        key = tuple(
+            (s.shard_id, s.watermark, s.active, len(s.reflections))
+            for s in sorted(self.shards.values(), key=lambda x: x.shard_id)
+        )
+        if key == self._compiled_cache_key:
+            return self._compiled_items
+        compiled: list[
+            tuple[str, int, ReflectionQA, list[tuple[str, str, bool, set[str]]], str, set[str]]
+        ] = []
+        for shard in sorted(self.shards.values(), key=lambda s: s.watermark):
+            if shard.active:
+                for r in shard.reflections:
+                    ent_meta = [
+                        (ent, ent.lower(), _is_named_entity(ent), _tokenize(ent))
+                        for ent in r.entities
+                    ]
+                    compiled.append(
+                        (shard.shard_id, shard.watermark, r, ent_meta, r.question.lower(), _tokenize(r.question))
+                    )
+        self._compiled_cache_key = key
+        self._compiled_items = compiled
+        return compiled
+
     def query(self, question: str, hint_entities: list[str] | None = None) -> MemoryResponse:
         q_lower = question.lower()
         q_tokens = _tokenize(question)
@@ -88,32 +120,15 @@ class InMemoryParametricModel:
         best_score = 0.0
         best_match: tuple[str, ReflectionQA] | None = None
 
-        for shard_id, shard_wm, refl in self.active_reflections():
+        for shard_id, shard_wm, refl, ent_meta, refl_q_lower, refl_q_tokens in self._compiled_active_reflections():
             named_hits = 0.0
             attr_hits = 0.0
-            refl_ents_lower = [e.lower() for e in refl.entities]
 
-            for ent in refl.entities:
-                el = ent.lower()
-                is_named = _is_named_entity(ent)
-                if el in q_lower or any(el == h for h in hints):
-                    if is_named:
-                        named_hits += 3.5
-                    else:
-                        attr_hits += 0.6
-                elif is_named:
-                    overlap = len(_tokenize(ent) & q_tokens)
-                    named_hits += 0.6 * overlap
-
-            # If the user query explicitly names proper-noun anchors (e.g., 'David Cho',
-            # 'Privacy Audit') and no hint override was supplied, require at least one
-            # named anchor match in the reflection's entities or question text so generic
-            # attribute phrases ('API rate limit') do not spuriously fire.
-            refl_q_lower = refl.question.lower()
+            # Fast reject when query explicitly names proper-noun anchors and no hints override
             if query_anchors and not hints:
                 anchor_matched = False
                 for anch in query_anchors:
-                    if any(anch in re_ent or re_ent in anch for re_ent in refl_ents_lower):
+                    if any(anch in el or el in anch for _, el, _, _ in ent_meta):
                         anchor_matched = True
                         break
                     if anch in refl_q_lower:
@@ -123,13 +138,26 @@ class InMemoryParametricModel:
                 if not anchor_matched:
                     continue
 
+            for _, el, is_named, ent_toks in ent_meta:
+                if el in q_lower or any(el == h for h in hints):
+                    if is_named:
+                        named_hits += 3.5
+                    else:
+                        attr_hits += 0.6
+                elif is_named and ent_toks:
+                    overlap = len(ent_toks & q_tokens)
+                    named_hits += 0.6 * overlap
+
+            if named_hits < 2.5:
+                continue
+
             ent_hits = named_hits + attr_hits
-            q_overlap = len(_tokenize(refl.question) & q_tokens) * 0.25
+            q_overlap = len(refl_q_tokens & q_tokens) * 0.25
             step_bonus = 1.5 if refl.step == "cross_doc" else (0.5 if refl.step == "direct" else 0.0)
             recency_bonus = shard_wm * 0.02 + refl.timestamp * 0.01
             score = ent_hits + q_overlap + step_bonus + recency_bonus
 
-            if named_hits >= 2.5 and score > best_score:
+            if score > best_score:
                 best_score = score
                 best_match = (shard_id, refl)
 
