@@ -68,11 +68,15 @@ class HybridDocumentIndex:
         query: str,
         top_k: int = 5,
         include_superseded: bool = False,
+        bm25_weight: float | None = None,
+        dense_weight: float | None = None,
     ) -> list[RetrievedChunk]:
         q_tokens = tokenize(query)
         if not q_tokens or not self._docs:
             return []
 
+        w_bm25 = self.bm25_weight if bm25_weight is None else bm25_weight
+        w_dense = self.dense_weight if dense_weight is None else dense_weight
         n_docs = len(self._docs)
         avg_dl = sum(len(t) for t in self._doc_tokens.values()) / max(1, n_docs)
         q_tf = Counter(q_tokens)
@@ -113,7 +117,7 @@ class HybridDocumentIndex:
                 d_norm += dw * dw
             cosine = dot / (math.sqrt(q_norm) * math.sqrt(d_norm)) if (q_norm > 0 and d_norm > 0) else 0.0
 
-            combined = self.bm25_weight * bm25 + self.dense_weight * (cosine * 10.0)
+            combined = w_bm25 * bm25 + w_dense * (cosine * 10.0)
             if combined > 0.0:
                 scored.append((combined, doc))
 
